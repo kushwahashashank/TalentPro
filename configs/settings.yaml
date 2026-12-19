@@ -1,0 +1,26 @@
+embeddings:
+  dense_model: "Qwen/Qwen3-Embedding-0.6B"
+  dense_dimension: 1024
+  batch_size: 16
+  enable_hybrid: true
+
+zilliz:
+  collection_name: "talent_pro_resumes"
+  timeout_seconds: 30
+  upsert_batch_size: 64
+  rrf_k: 60
+
+chunking:
+  max_chunk_chars: 1000
+  min_chunk_chars: 60
+  overlap_chars: 120
+  include_section_prefix: true
+  deduplicate_chunks: true
+  merge_small_header: true
+
+ingestion:
+  raw_resumes_dir: "data/raw/resumes"
+  processed_dir: "data/processed"
+  # "identity" merges duplicate uploads (e.g., Alex Rivera .docx & .pdf) via email -> name -> stem.
+  # "file" keeps every filename as a separate candidate_id.
+  candidate_id_mode: "identity"

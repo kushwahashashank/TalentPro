@@ -1,0 +1,45 @@
+Extract structured candidate metadata from the resume text below and return strictly one valid JSON object matching this exact schema.
+
+OUTPUT KEYS:
+- "full_name": string or null
+- "email": string or null
+- "phone": string or null
+- "location": string formatted as "City, State/Country" or null
+- "linkedin_url": string or null
+- "github_url": string or null
+- "total_years_exp": number (float >= 0.0, <= 60.0)
+- "seniority_level": one of ["intern", "entry", "mid", "senior", "lead", "principal", "executive", "unknown"]
+- "role_titles": array of strings
+- "skills": array of strings
+- "education_degrees": array of strings
+- "certifications": array of strings
+- "languages": array of strings
+- "summary": concise 1-2 sentence objective summary string, or null
+
+STRICT RULES:
+1. Grounding & Placeholders:
+   - Use ONLY facts explicitly present in the resume. Never invent, guess, or autocomplete details.
+   - Treat bracketed template tokens such as "[Email Address]", "[Phone Number]", "[City, State]", "[LinkedIn / Portfolio URL]", "[University Name]", or "[Graduation Year]" as missing and return null (do not include them in any field or summary).
+2. Verbatim Contact & URL Fidelity:
+   - Copy emails, phone numbers, LinkedIn URLs, and GitHub URLs character-for-character from the resume—do not drop, reorder, or rewrite characters inside usernames or slugs.
+   - Prepend "https://" to LinkedIn and GitHub URLs if the scheme is omitted.
+3. Experience Calculation ("total_years_exp"):
+   - Estimate total professional work experience in years from explicit employment date ranges or stated totals.
+   - Do not double-count overlapping roles or internships.
+   - If the resume contains no real dates or experience totals (or only placeholders), return 0.0.
+4. Seniority Mapping ("seniority_level"):
+   - Choose strictly from: "intern", "entry", "mid", "senior", "lead", "principal", "executive", "unknown".
+   - Infer from the candidate's most recent/current role title and stated years when clear; otherwise return "unknown".
+5. Canonical Arrays (deduplicated, preserving meaningful order):
+   - "role_titles": distinct job titles held (exclude company names and date ranges).
+   - "skills": concrete programming languages, frameworks, databases, cloud/DevOps tools, APIs, and technical domains. Use concise canonical names (e.g., "Python", "TypeScript", "React", "Next.js", "Node.js", "Express.js", "FastAPI", "PostgreSQL", "Docker", "Kubernetes", "REST API", "CI/CD", "Git"). Avoid vague filler phrases such as "clean architecture" or "automated testing".
+   - "education_degrees": degree and major only (e.g., "B.Tech in Computer Science and Engineering", "Bachelor of Science in Computer Science").
+   - "certifications": formal certifications or licenses only.
+   - "languages": spoken human languages only (never programming languages).
+6. Formatting:
+   - Use standard ASCII hyphens ("-") and quotes in all text, including "summary".
+   - Use null for missing scalar fields and [] for missing arrays.
+   - Output strictly one raw JSON object with no markdown fences, comments, or extra text.
+
+RESUME TEXT:
+{resume_text}

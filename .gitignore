@@ -1,0 +1,60 @@
+# Secrets & local environment variables
+.env
+.env.*
+!.env.example
+
+# Python bytecode & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+build/
+dist/
+*.egg-info/
+src/*.egg-info/
+
+# Virtual environments (keep pyproject.toml and uv.lock tracked)
+.venv/
+venv/
+env/
+
+# Test, lint & type-check caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Jupyter notebooks (for notebooks/01_resume_parsing_eda.ipynb)
+.ipynb_checkpoints/
+
+# Logs & local temp files
+logs/
+*.log
+tmp/
+
+# Local ML / Hugging Face caches if ever stored inside the repo
+.cache/
+
+# Raw & processed resume data (prevents leaking real PII/resumes)
+data/processed/*
+!data/processed/.gitkeep
+
+data/raw/resumes/*
+!data/raw/resumes/.gitkeep
+# Uncomment if you want to commit the synthetic sample resumes only:
+# !data/raw/resumes/Alex Rivera - Sample Resume.*
+# !data/raw/resumes/sample_resume_*
+
+data/raw/job_descriptions/*
+!data/raw/job_descriptions/.gitkeep
+
+# macOS & editor files
+.DS_Store
+.AppleDouble
+.LSOverride
+.vscode/
+
+# Local agent runtime hooks
+.github/modernize/.runtime/
