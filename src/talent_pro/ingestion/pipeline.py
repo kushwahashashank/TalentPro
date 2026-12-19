@@ -367,7 +367,6 @@ class ResumeIngestionPipeline:
             self._repository.delete_source_file(path.name)
             self._repository.delete_candidate(candidate_id)
             
-            self._repository.delete_candidate(candidate_id)
             upserted = self._repository.upsert_chunks(
                 records,
                 dense_vecs,

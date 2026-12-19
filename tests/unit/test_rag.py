@@ -158,9 +158,59 @@ def test_explainer_strips_hallucinated_chunks_and_backfills() -> None:
                 ]
             }
 
+
+
     report = CandidateExplainer(llm_client=_FakeRankerLLM()).explain(match_res)
     assert report.explanation_source == "llm"
     assert [e.candidate_id for e in report.evaluations] == ["c1", "c2"]
     assert len(report.evaluations[0].evidence) == 1
     assert report.evaluations[0].evidence[0].section_type == "experience"
     assert report.evaluations[1].explanation_source == "heuristic_fallback"
+
+def test_explainer_caps_citations_per_chunk() -> None:
+    jd = parse_job_description_heuristic("Python Backend Engineer\nRequirements:\n- Python, FastAPI")
+    c1 = _candidate("c1", "Dev A", ("python", "fastapi"), 0.048)
+    c1 = CandidateMatch(
+        **{
+            **c1.__dict__,
+            "matched_chunks": (
+                c1.matched_chunks[0],
+                ChunkMatch(
+                    chunk_id="c1:2",
+                    chunk_index=2,
+                    section_type="projects",
+                    raw_score=0.042,
+                    weighted_score=0.042,
+                    text="Built a PostgreSQL validation pipeline with pytest.",
+                    char_len=51,
+                ),
+            ),
+        }
+    )
+    fake = _FakeRetriever(
+        {build_milvus_filter(RetrievalFilters(required_skills=("python", "fastapi"))) or "": (c1,)}
+    )
+    match_res = JobMatcher(fake).match(jd, top_k=3)
+
+    class _DupChunkLLM:
+        def generate_json(self, system_prompt: str, user_prompt: str) -> dict:
+            return {
+                "evaluations": [
+                    {
+                        "candidate_id": "c1",
+                        "fit_score": 88,
+                        "verdict": "strong_fit",
+                        "summary": "Good match.",
+                        "strengths": ["FastAPI"],
+                        "gaps": [],
+                        "evidence": [
+                            {"chunk_id": "c1:1", "section_type": "experience", "quote": "first quote", "relevance": "r1"},
+                            {"chunk_id": "c1:1", "section_type": "experience", "quote": "second quote", "relevance": "r2"},
+                            {"chunk_id": "c1:2", "section_type": "projects", "quote": "third quote", "relevance": "r3"},
+                        ],
+                    }
+                ]
+            }
+
+    report = CandidateExplainer(llm_client=_DupChunkLLM()).explain(match_res)
+    assert [cite.chunk_id for cite in report.evaluations[0].evidence] == ["c1:1", "c1:2"]

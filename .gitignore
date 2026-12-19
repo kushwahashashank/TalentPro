@@ -58,3 +58,7 @@ data/raw/job_descriptions/*
 
 # Local agent runtime hooks
 .github/modernize/.runtime/
+
+
+data/eval/*
+!data/eval/.gitkeep

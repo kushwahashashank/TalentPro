@@ -69,6 +69,13 @@ def _serialize_report(
     records_by_id = {rec.candidate.candidate_id: rec for rec in match_res.matches}
     chunk_index = _build_chunk_index(match_res)
 
+    jd_warnings = list(parsed.warnings)
+    if not parsed.required_skills and not parsed.nice_to_have_skills:
+        jd_warnings.append(
+            "No required or nice-to-have skills were extracted from the JD; "
+            "results reflect broad semantic retrieval."
+        )
+
     evaluations: list[dict[str, Any]] = []
     for ev in report.evaluations:
         rec = records_by_id.get(ev.candidate_id)
@@ -132,7 +139,7 @@ def _serialize_report(
             "location": parsed.location_display,
             "remote_allowed": parsed.remote_allowed,
             "search_query": parsed.search_query,
-            "warnings": list(parsed.warnings),
+            "warnings": jd_warnings,
         },
         "retrieval": {
             "applied_stage": match_res.applied_stage,

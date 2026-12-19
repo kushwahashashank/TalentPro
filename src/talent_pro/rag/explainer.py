@@ -160,7 +160,7 @@ def _heuristic_evaluation(record: CandidateMatchRecord, jd_min_years: float | No
     )
 
 
-def _build_ranker_payload(match_result: MatchResult, *, max_chunks: int = 3, max_chunk_chars: int = 500) -> str:
+def _build_ranker_payload(match_result: MatchResult, *, max_chunks: int = 4, max_chunk_chars: int = 700) -> str:
     jd = match_result.jd
     candidates_block = []
     for rec in match_result.matches:
@@ -208,9 +208,18 @@ def _build_ranker_payload(match_result: MatchResult, *, max_chunks: int = 3, max
 class CandidateExplainer:
     """Produces grounded fit scores, strengths, gaps, and verified chunk citations for matched candidates."""
 
-    def __init__(self, *, llm_client: Any = None, prompt_path: Path | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        llm_client: Any = None,
+        prompt_path: Path | None = None,
+        max_citations_per_chunk: int = 1,
+    ) -> None:
+        if max_citations_per_chunk < 1:
+            raise ValueError("max_citations_per_chunk must be >= 1.")
         self._llm_client = llm_client
         self._prompt_path = prompt_path or _PROMPT_PATH
+        self._max_citations_per_chunk = max_citations_per_chunk
 
     def explain(
         self,
@@ -290,6 +299,7 @@ class CandidateExplainer:
 
                 valid_chunks = {ch.chunk_id: ch for ch in c.matched_chunks}
                 verified_evidence: list[EvidenceCitation] = []
+                chunk_counts: dict[str, int] = {}  
                 raw_ev = entry.get("evidence")
                 if isinstance(raw_ev, list):
                     for ev in raw_ev:
@@ -297,6 +307,8 @@ class CandidateExplainer:
                             continue
                         chunk_id = str(ev.get("chunk_id") or "").strip()
                         if chunk_id not in valid_chunks:
+                            continue
+                        if chunk_counts.get(chunk_id, 0) >= self._max_citations_per_chunk:  
                             continue
                         chunk = valid_chunks[chunk_id]
                         quote = re.sub(r"\s+", " ", str(ev.get("quote") or chunk.text)).strip()[:180]
@@ -309,6 +321,7 @@ class CandidateExplainer:
                                 relevance=relevance,
                             )
                         )
+                        chunk_counts[chunk_id] = chunk_counts.get(chunk_id, 0) + 1  
                         if len(verified_evidence) >= 3:
                             break
 
