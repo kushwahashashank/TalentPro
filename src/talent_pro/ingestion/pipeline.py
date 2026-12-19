@@ -82,7 +82,11 @@ def _normalize_extraction(raw: Any) -> tuple[dict[str, Any], str, list[str]]:
         or _first_present(meta, "extraction_source", "source")
         or "unknown"
     )
-    raw_warnings = _first_present(top, "warnings") or _first_present(meta, "warnings") or []
+    raw_warnings = (
+        _first_present(top, "extraction_warnings", "warnings")
+        or _first_present(meta, "extraction_warnings", "warnings")
+        or []
+    )
     return meta, extraction_source, [str(w) for w in raw_warnings]
 
 
@@ -229,7 +233,9 @@ class ResumeIngestionPipeline:
             location_display = str(raw_location).strip() if raw_location else None
             location_norm = location_display.lower() if location_display else None
             seniority = str(_first_present(meta, "seniority_level", "seniority", default="unknown")).strip().lower()
-            years_exp = _parse_years_experience(_first_present(meta, "years_experience", "total_years_experience"))
+            years_exp = _parse_years_experience(
+                _first_present(meta, "total_years_exp", "years_experience", "total_years_experience")
+            )
             skills_norm, skills_display = _normalize_skills(_first_present(meta, "skills", default=[]))
 
             candidate_id, id_basis = derive_candidate_id(
@@ -358,6 +364,9 @@ class ResumeIngestionPipeline:
             dense_vecs = self._dense.embed_documents(texts_to_embed)
             sparse_vecs = self._sparse.embed_documents(texts_to_embed) if self._repository.enable_hybrid else None
 
+            self._repository.delete_source_file(path.name)
+            self._repository.delete_candidate(candidate_id)
+            
             self._repository.delete_candidate(candidate_id)
             upserted = self._repository.upsert_chunks(
                 records,

@@ -115,6 +115,11 @@ class ZillizResumeRepository:
         expr = f'candidate_id == "{_escape_expr_str(candidate_id)}"'
         self._client.delete(collection_name=self._collection_name, filter=expr)
 
+    def delete_source_file(self, source_file: str) -> None:
+        """Delete stale chunks previously ingested from the same filename under an older candidate_id."""
+        expr = f'source_file == "{_escape_expr_str(source_file)}"'
+        self._client.delete(collection_name=self._collection_name, filter=expr)
+        
     def upsert_chunks(
         self,
         records: Sequence[ChunkRecord],

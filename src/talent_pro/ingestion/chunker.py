@@ -49,6 +49,11 @@ _HEADING_SYNONYMS: dict[str, SectionType] = {
     "core skills": "skills",
     "key skills": "skills",
     "core competencies": "skills",
+    "core capabilities": "skills",
+    "core technical capability": "skills",
+    "core technical capabilities": "skills",
+    "technical capability": "skills",
+    "technical capabilities": "skills",
     "technologies": "skills",
     "tech stack": "skills",
     "technical stack": "skills",
@@ -73,6 +78,7 @@ _HEADING_SYNONYMS: dict[str, SectionType] = {
     "projects": "projects",
     "key projects": "projects",
     "selected projects": "projects",
+    "selected python & data engineering projects": "projects",
     "personal projects": "projects",
     "academic projects": "projects",
     "technical projects": "projects",
@@ -139,6 +145,7 @@ _DATE_RANGE_RE = re.compile(
 )
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9])")
 _MD_HEADING_PREFIX_RE = re.compile(r"^#{1,6}\s+")
+_NUMBERED_HEADING_PREFIX_RE = re.compile(r"^(?:0\d[.\-):]?|\d{1,2}[.\-):])\s+")
 _DECORATION_TRIM_RE = re.compile(r"^[\s\-_=*~:|]+|[\s\-_=*~:|]+$")
 
 
@@ -214,6 +221,7 @@ def _sha256_text(text: str) -> str:
 def _normalize_heading_key(line: str) -> str:
     cleaned = _MD_HEADING_PREFIX_RE.sub("", line.strip())
     cleaned = _DECORATION_TRIM_RE.sub("", cleaned)
+    cleaned = _NUMBERED_HEADING_PREFIX_RE.sub("", cleaned.strip())
     cleaned = re.sub(r"\s+", " ", cleaned).strip().lower()
     return cleaned
 
@@ -227,7 +235,7 @@ def _detect_section_heading(line: str) -> tuple[SectionType, str] | None:
         return None
 
     candidate_key = _normalize_heading_key(stripped)
-    if not candidate_key or len(candidate_key.split()) > 5:
+    if not candidate_key or len(candidate_key.split()) > 8:
         return None
 
     section = _HEADING_SYNONYMS.get(candidate_key)
