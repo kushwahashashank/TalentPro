@@ -26,39 +26,38 @@ env/
 .coverage.*
 htmlcov/
 
-# Jupyter notebooks (for notebooks/01_resume_parsing_eda.ipynb)
+# Jupyter notebooks
 .ipynb_checkpoints/
+
+# Frontend (Next.js / Node)
+node_modules/
+web/node_modules/
+web/.next/
+web/out/
+web/*.tsbuildinfo
+web/next-env.d.ts
 
 # Logs & local temp files
 logs/
 *.log
 tmp/
 
-# Local ML / Hugging Face caches if ever stored inside the repo
+# Local ML / Hugging Face caches if stored inside the repo
 .cache/
 
-# Raw & processed resume data (prevents leaking real PII/resumes)
+# Processed & evaluation outputs (sample resumes & sample JDs in data/raw/ are kept tracked)
 data/processed/*
 !data/processed/.gitkeep
 
-data/raw/resumes/*
-!data/raw/resumes/.gitkeep
-# Uncomment if you want to commit the synthetic sample resumes only:
-# !data/raw/resumes/Alex Rivera - Sample Resume.*
-# !data/raw/resumes/sample_resume_*
-
-data/raw/job_descriptions/*
-!data/raw/job_descriptions/.gitkeep
+data/eval/*
+!data/eval/.gitkeep
 
 # macOS & editor files
 .DS_Store
 .AppleDouble
 .LSOverride
+._*
 .vscode/
 
 # Local agent runtime hooks
 .github/modernize/.runtime/
-
-
-data/eval/*
-!data/eval/.gitkeep

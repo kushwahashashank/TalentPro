@@ -1,0 +1,70 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 1873 >>
+stream
+BT
+/F2 13 Tf
+50 755 Td
+/F2 14 Tf (Arjun Malhotra) Tj
+0 -14 Td /F1 10 Tf (Lead .NET & Azure Cloud Architect | Gurugram, Haryana, India) Tj
+0 -14 Td /F1 10 Tf (Email: arjun.malhotra.net@gmail.com | Phone: +91-9821234511) Tj
+0 -14 Td /F1 10 Tf (LinkedIn: https://linkedin.com/in/arjun-malhotra-dotnet | GitHub:) Tj
+0 -14 Td /F1 10 Tf (https://github.com/arjunmalhotra-net) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (SUMMARY) Tj
+0 -14 Td /F1 10 Tf (Software Architect with 9 years of experience building enterprise SaaS platforms on C#,) Tj
+0 -14 Td /F1 10 Tf (.NET Core, ASP.NET Core, SQL Server, Microsoft Azure, and AKS.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (TECHNICAL SKILLS) Tj
+0 -14 Td /F1 10 Tf (Stack: C#, .NET, ASP.NET Core, Microservices, GraphQL, REST API, gRPC) Tj
+0 -14 Td /F1 10 Tf (Cloud & DB: Microsoft Azure, Azure DevOps, AKS, SQL Server, Redis, Docker, Kubernetes,) Tj
+0 -14 Td /F1 10 Tf (Terraform) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (EXPERIENCE) Tj
+0 -14 Td /F1 10 Tf (EnterpriseFlow India, Gurugram \(Lead Architect | Apr 2021 - Present\)) Tj
+0 -14 Td /F1 10 Tf (- Designed multi-tenant ERP APIs in C# and ASP.NET Core deployed to Azure Kubernetes) Tj
+0 -14 Td /F1 10 Tf (Service \(AKS\).) Tj
+0 -14 Td /F1 10 Tf (- Automated CI/CD release gates in Azure DevOps and Terraform.) Tj
+0 -14 Td /F1 10 Tf (FinTechBridge, Noida \(Senior .NET Developer | Jul 2016 - Mar 2021\)) Tj
+0 -14 Td /F1 10 Tf (- Tuned high-volume SQL Server stored procedures and built Redis caching layers.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (PROJECTS) Tj
+0 -14 Td /F1 10 Tf (AzureCleanArch: Open-source .NET 8 clean architecture microservice template.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (EDUCATION) Tj
+0 -14 Td /F1 10 Tf (B.Tech in Computer Science, DTU Delhi \(2016\)) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (CERTIFICATIONS) Tj
+0 -14 Td /F1 10 Tf (Microsoft Certified: Azure Solutions Architect Expert) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000000260 00000 n 
+0000002185 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2321
+%%EOF

@@ -13,6 +13,8 @@ from typing import Any, Literal, Protocol, runtime_checkable
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
+from talent_pro.skills import SKILL_ALIASES, canonicalize_skill_display, extract_skills_from_text
+
 logger = logging.getLogger(__name__)
 
 #----------------------------------------------------------------------
@@ -61,63 +63,6 @@ class JsonLLMClient(Protocol):
 
 
 ClientEntry = JsonLLMClient | tuple[str, JsonLLMClient | None] | None
-
-
-SKILL_ALIASES: dict[str, str] = {
-    "js": "JavaScript",
-    "javascript": "JavaScript",
-    "ts": "TypeScript",
-    "typescript": "TypeScript",
-    "py": "Python",
-    "python3": "Python",
-    "python": "Python",
-    "k8s": "Kubernetes",
-    "kubernetes": "Kubernetes",
-    "postgres": "PostgreSQL",
-    "postgresql": "PostgreSQL",
-    "mongo": "MongoDB",
-    "mongodb": "MongoDB",
-    "node": "Node.js",
-    "nodejs": "Node.js",
-    "node.js": "Node.js",
-    "nextjs": "Next.js",
-    "next.js": "Next.js",
-    "reactjs": "React",
-    "react.js": "React",
-    "golang": "Go",
-    "aws": "AWS",
-    "gcp": "GCP",
-    "sql": "SQL",
-    "fastapi": "FastAPI",
-    "pytorch": "PyTorch",
-    "tensorflow": "TensorFlow",
-    "scikit-learn": "scikit-learn",
-    "sklearn": "scikit-learn",
-    "qdrant": "Qdrant",
-    "docker": "Docker",
-    "git": "Git",
-    "ci/cd": "CI/CD",
-    "cicd": "CI/CD",
-    "rest api": "REST API",
-    "rest apis": "REST API",
-    "graphql": "GraphQL",
-    "rag": "RAG",
-    "llm": "LLM",
-    "llms": "LLM",
-}
-
-_SKIP_HEURISTIC_ALIASES: frozenset[str] = frozenset({"py", "js", "ts", "node"})
-_COMPILED_SKILL_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = tuple(
-    (
-        re.compile(
-            rf"(?<![A-Za-z0-9_+#]){re.escape(alias)}(?![A-Za-z0-9_+#])",
-            re.IGNORECASE,
-        ),
-        canonical,
-    )
-    for alias, canonical in SKILL_ALIASES.items()
-    if alias not in _SKIP_HEURISTIC_ALIASES
-)
 
 _SENIORITY_SYNONYMS: dict[str, SeniorityLevel] = {
     "intern": "intern",
@@ -218,10 +163,10 @@ _DEFAULT_USER_PROMPT = """Extract structured candidate metadata from the resume 
 - "location": string (city, state/country) or null
 - "linkedin_url": string or null
 - "github_url": string or null
-- "total_years_exp": number (float >= 0, estimated from work history; exclude overlapping internships counted twice)
+- "total_years_exp": number (float >= 0.0, <= 60.0) or null (return null if dates are missing or placeholders)
 - "seniority_level": one of ["intern", "entry", "mid", "senior", "lead", "principal", "executive", "unknown"]
 - "role_titles": array of distinct job titles held
-- "skills": array of technical tools, programming languages, frameworks, and domain skills
+- "skills": array of concrete technical tools, programming languages, frameworks, APIs, and domain skills explicitly mentioned anywhere in the resume (Summary, Skills, Experience, and Projects), using concise canonical names (e.g., "Express", "REST API", "Pydantic", "CI/CD")
 - "education_degrees": array of degrees (e.g., "B.Tech Computer Science")
 - "certifications": array of certifications/licenses
 - "languages": array of spoken human languages
@@ -234,6 +179,10 @@ RESUME TEXT:
 """
 
 
+def _format_years_for_log(value: float | None) -> str:
+    return f"{value:.2f}" if value is not None else "unknown"
+
+
 def _dedupe_strings(values: list[str], *, normalize_skills: bool = False) -> list[str]:
     seen: set[str] = set()
     output: list[str] = []
@@ -242,7 +191,7 @@ def _dedupe_strings(values: list[str], *, normalize_skills: bool = False) -> lis
         if not item or item.lower() in _NULL_STRINGS:
             continue
         if normalize_skills:
-            item = SKILL_ALIASES.get(item.lower(), item)
+            item = canonicalize_skill_display(item)
         key = item.lower()
         if key not in seen:
             seen.add(key)
@@ -273,7 +222,7 @@ def _coerce_str_list(value: Any, *, split_commas: bool) -> list[str]:
 
 
 class CandidateMetadata(BaseModel):
-    """Typed candidate profile used for Qdrant payload filtering and UI display."""
+    """Typed candidate profile used for Zilliz/Milvus payload filtering and UI display."""
 
     model_config = ConfigDict(extra="ignore", str_strip_whitespace=True)
 
@@ -283,7 +232,7 @@ class CandidateMetadata(BaseModel):
     location: str | None = None
     linkedin_url: str | None = None
     github_url: str | None = None
-    total_years_exp: float = Field(default=0.0, ge=0.0, le=60.0)
+    total_years_exp: float | None = Field(default=None, ge=0.0, le=60.0)
     seniority_level: SeniorityLevel = "unknown"
     role_titles: list[str] = Field(default_factory=list)
     skills: list[str] = Field(default_factory=list)
@@ -317,15 +266,15 @@ class CandidateMetadata(BaseModel):
 
     @field_validator("total_years_exp", mode="before")
     @classmethod
-    def _coerce_years_exp(cls, value: Any) -> float:
+    def _coerce_years_exp(cls, value: Any) -> float | None:
         if value is None or value == "" or isinstance(value, bool):
-            return 0.0
+            return None
         if isinstance(value, (int, float)):
             num = float(value)
         elif isinstance(value, str):
             text = value.strip().lower()
             if text in _NULL_STRINGS:
-                return 0.0
+                return None
 
             year_range = _YEAR_RANGE_VALUE_RE.search(text)
             month_range = _MONTH_RANGE_VALUE_RE.search(text)
@@ -438,7 +387,7 @@ def _extract_contact_heuristics(text: str) -> dict[str, Any]:
         "phone": phone,
         "linkedin_url": _normalize_url(linkedin_match.group(0)) if linkedin_match else None,
         "github_url": github_url,
-        "total_years_exp": max(valid_years) if valid_years else 0.0,
+        "total_years_exp": max(valid_years) if valid_years else None,
     }
 
 
@@ -534,17 +483,8 @@ def _format_user_prompt(template: str, resume_text: str) -> str:
 
 
 def _extract_skills_heuristic(text: str) -> list[str]:
-    """Match unambiguous technical skill terms using pre-compiled regex patterns."""
-    found: list[str] = []
-    seen: set[str] = set()
-
-    for pattern, canonical in _COMPILED_SKILL_PATTERNS:
-        key = canonical.lower()
-        if key not in seen and pattern.search(text):
-            seen.add(key)
-            found.append(canonical)
-
-    return found
+    """Match unambiguous technical skill terms using shared canonical skill patterns."""
+    return extract_skills_from_text(text)
 
 
 def _merge_with_heuristics(
@@ -552,7 +492,7 @@ def _merge_with_heuristics(
     heuristics: dict[str, Any],
     resume_text: str,
 ) -> CandidateMetadata:
-    """Fill missing deterministic fields without overwriting valid LLM output."""
+    """Fill missing deterministic fields and merge missed canonical skills without overwriting LLM output."""
     updates: dict[str, Any] = {}
     warnings = list(metadata.extraction_warnings)
 
@@ -560,20 +500,36 @@ def _merge_with_heuristics(
         if not getattr(metadata, key) and heuristics.get(key):
             updates[key] = heuristics[key]
 
-    heuristic_years = float(heuristics.get("total_years_exp") or 0.0)
-    if metadata.total_years_exp == 0.0 and heuristic_years > 0.0:
-        updates["total_years_exp"] = heuristic_years
+    heuristic_years = heuristics.get("total_years_exp")
+    if (
+        (metadata.total_years_exp is None or metadata.total_years_exp == 0.0)
+        and heuristic_years is not None
+        and float(heuristic_years) > 0.0
+    ):
+        updates["total_years_exp"] = float(heuristic_years)
         warnings.append(
             f"Filled total_years_exp={heuristic_years} using regex heuristic fallback."
         )
 
-    if not metadata.skills:
-        heuristic_skills = _extract_skills_heuristic(resume_text)
-        if heuristic_skills:
+    heuristic_skills = _extract_skills_heuristic(resume_text)
+    if heuristic_skills:
+        if not metadata.skills:
             updates["skills"] = heuristic_skills
             warnings.append(
                 f"Filled {len(heuristic_skills)} skill(s) using heuristic alias matching."
             )
+        else:
+            existing_keys = {s.lower() for s in metadata.skills}
+            added = [s for s in heuristic_skills if s.lower() not in existing_keys]
+            if added:
+                updates["skills"] = _dedupe_strings(
+                    [*metadata.skills, *added],
+                    normalize_skills=True,
+                )
+                warnings.append(
+                    f"Added {len(added)} skill(s) missed by LLM via heuristic alias matching: "
+                    f"{', '.join(added)}."
+                )
 
     if warnings != metadata.extraction_warnings:
         updates["extraction_warnings"] = warnings
@@ -647,7 +603,7 @@ def _build_heuristic_metadata(
         phone=heuristics.get("phone"),
         linkedin_url=heuristics.get("linkedin_url"),
         github_url=heuristics.get("github_url"),
-        total_years_exp=float(heuristics.get("total_years_exp") or 0.0),
+        total_years_exp=heuristics.get("total_years_exp"),
         skills=_extract_skills_heuristic(resume_text),
         extraction_source="heuristic_fallback",
         extraction_warnings=list(warnings),
@@ -945,12 +901,12 @@ def extract_metadata(
                     enriched = enriched.model_copy(update={"extraction_warnings": failover_warnings})
 
                 logger.info(
-                    "Extracted candidate metadata via LLM %s (attempt=%d/%d, skills=%d, years=%.2f, warnings=%d)",
+                    "Extracted candidate metadata via LLM %s (attempt=%d/%d, skills=%d, years=%s, warnings=%d)",
                     label,
                     client_attempts,
                     max_retries + 1,
                     len(enriched.skills),
-                    enriched.total_years_exp,
+                    _format_years_for_log(enriched.total_years_exp),
                     len(enriched.extraction_warnings),
                 )
                 return enriched
@@ -1044,10 +1000,10 @@ def extract_metadata(
 
         if salvaged is not None:
             logger.warning(
-                "Using partial LLM metadata salvage from %s (skills=%d, years=%.2f).",
+                "Using partial LLM metadata salvage from %s (skills=%d, years=%s).",
                 best_parsed_label,
                 len(salvaged.skills),
-                salvaged.total_years_exp,
+                _format_years_for_log(salvaged.total_years_exp),
             )
             return salvaged
 

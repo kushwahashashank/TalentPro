@@ -87,3 +87,36 @@ def test_empty_and_limit() -> None:
     hits = [_hit("a", "a1", 0.03), _hit("b", "b1", 0.02)]
     assert aggregate_candidates(hits, limit=0) == []
     assert [c.candidate_id for c in aggregate_candidates(hits, limit=1)] == ["a"]
+
+def test_parses_skills_display_json_and_falls_back() -> None:
+    hits = [
+        {
+            "id": "c1:0",
+            "score": 0.9,
+            "payload": {
+                "candidate_id": "c1",
+                "chunk_id": "c1:0",
+                "chunk_index": 0,
+                "section_type": "skills",
+                "text": "Python, FastAPI, PostgreSQL",
+                "skills": ["python", "fastapi", "postgresql"],
+                "skills_display_json": '["Python", "FastAPI", "PostgreSQL"]',
+            },
+        },
+        {
+            "id": "c2:0",
+            "score": 0.8,
+            "payload": {
+                "candidate_id": "c2",
+                "chunk_id": "c2:0",
+                "chunk_index": 0,
+                "section_type": "skills",
+                "text": "python, sql",
+                "skills": ["python", "sql"],
+                "skills_display_json": "{bad-json",
+            },
+        },
+    ]
+    results = aggregate_candidates(hits)
+    assert results[0].skills_display == ("Python", "FastAPI", "PostgreSQL")
+    assert results[1].skills_display == ("python", "sql")

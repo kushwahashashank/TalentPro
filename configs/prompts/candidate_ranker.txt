@@ -14,7 +14,7 @@ Return ONLY a single valid JSON object (no markdown fences, no commentary, no tr
         {
           "chunk_id": string,
           "section_type": string,
-          "quote": string,
+          "sentence_index": integer,
           "relevance": string
         }
       ]
@@ -37,7 +37,6 @@ Field formatting:
 - summary: 1-2 concise, concrete sentences explaining the overall fit and main trade-off.
 - strengths: 2-4 crisp bullet strings grounded in the candidate's record (fewer only if evidence is thin).
 - gaps: 0-4 crisp bullet strings covering missing skills, unconfirmed/insufficient years, or relaxed filter mismatches.
-- evidence: 1-3 citations per candidate, preferring experience, projects, and skills excerpts.
-  - Copy chunk_id and section_type verbatim from the SAME excerpt object.
-  - Copy quote as a single contiguous, verbatim substring of that excerpt's text (under 180 characters). Do NOT use "..." ellipses, paraphrase, or stitch separate sentences together.
-  - relevance: One short clause tying the quote to a JD requirement.
+- evidence: 1-3 citations per candidate, preferring experience, projects, and skills excerpts. Use at most 1 citation per chunk_id when multiple chunks exist.
+- Copy chunk_id, section_type, and sentence_index verbatim from the SAME excerpt object and its sentences array. Do NOT invent indices or return paraphrased quotes.
+- relevance: One short clause tying that sentence to a JD requirement.

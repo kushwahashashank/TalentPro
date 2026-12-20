@@ -1,0 +1,70 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 1848 >>
+stream
+BT
+/F2 13 Tf
+50 755 Td
+/F2 14 Tf (Rohan Mehta) Tj
+0 -14 Td /F1 10 Tf (Staff Backend & Distributed Systems Engineer | Hyderabad, Telangana, India) Tj
+0 -14 Td /F1 10 Tf (Email: rohan.mehta.sys@gmail.com | Phone: +91-9833456703) Tj
+0 -14 Td /F1 10 Tf (LinkedIn: https://linkedin.com/in/rohan-mehta-go | GitHub: https://github.com/rohanmehta-) Tj
+0 -14 Td /F1 10 Tf (sys) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (SUMMARY) Tj
+0 -14 Td /F1 10 Tf (Distributed Systems Engineer with 7 years of experience building low-latency cloud-native) Tj
+0 -14 Td /F1 10 Tf (backends in Golang, Rust, Kafka, PostgreSQL, and k8s.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (TECHNICAL SKILLS) Tj
+0 -14 Td /F1 10 Tf (Languages: Golang, Rust, Python, SQL) Tj
+0 -14 Td /F1 10 Tf (Systems & Cloud: Kubernetes \(k8s\), Docker, Apache Kafka, gRPC, Protobuf, PostgreSQL,) Tj
+0 -14 Td /F1 10 Tf (Redis, Terraform, AWS) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (EXPERIENCE) Tj
+0 -14 Td /F1 10 Tf (ScaleMesh Cloud, Hyderabad \(Staff Engineer | Jan 2023 - Present\)) Tj
+0 -14 Td /F1 10 Tf (- Designed multi-region event ingestion pipeline in Golang and Kafka processing 80k) Tj
+0 -14 Td /F1 10 Tf (events/sec.) Tj
+0 -14 Td /F1 10 Tf (- Automated multi-cluster k8s provisioning with Terraform and Helm charts.) Tj
+0 -14 Td /F1 10 Tf (CoreGrid Infra, Pune \(Senior Software Engineer | Jun 2019 - Dec 2022\)) Tj
+0 -14 Td /F1 10 Tf (- Built gRPC control-plane services in Go and Rust with PostgreSQL storage.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (PROJECTS) Tj
+0 -14 Td /F1 10 Tf (KubeWatch: Lightweight Kubernetes pod health exporter written in Golang and Prometheus.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (EDUCATION) Tj
+0 -14 Td /F1 10 Tf (M.Tech in Computer Science, IIT Hyderabad \(2018\)) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (CERTIFICATIONS) Tj
+0 -14 Td /F1 10 Tf (Certified Kubernetes Administrator \(CKA\)) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000000260 00000 n 
+0000002160 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2296
+%%EOF

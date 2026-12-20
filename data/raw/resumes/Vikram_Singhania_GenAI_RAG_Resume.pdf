@@ -1,0 +1,73 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 2012 >>
+stream
+BT
+/F2 13 Tf
+50 755 Td
+/F2 14 Tf (Vikram Singhania) Tj
+0 -14 Td /F1 10 Tf (Lead GenAI & LLM Engineer | Gurugram, Haryana, India) Tj
+0 -14 Td /F1 10 Tf (Email: vikram.singhania.ai@gmail.com | Phone: +91-9855678905) Tj
+0 -14 Td /F1 10 Tf (LinkedIn: https://linkedin.com/in/vikram-singhania-ai | GitHub:) Tj
+0 -14 Td /F1 10 Tf (https://github.com/vikramsinghania-llm) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (SUMMARY) Tj
+0 -14 Td /F1 10 Tf (AI Engineer with 5.5 years of experience architecting enterprise RAG systems, AI agents,) Tj
+0 -14 Td /F1 10 Tf (and LLM evaluation pipelines with LangChain, LangGraph, Qdrant, and Milvus.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (TECHNICAL SKILLS) Tj
+0 -14 Td /F1 10 Tf (GenAI & NLP: GenAI, LLM, RAG, LangChain, LangGraph, LlamaIndex, OpenAI, Prompt) Tj
+0 -14 Td /F1 10 Tf (Engineering, Fine-tuning) Tj
+0 -14 Td /F1 10 Tf (Backend & Vector DBs: Python, FastAPI, Pydantic, Milvus, Qdrant, pgvector, Docker, vLLM,) Tj
+0 -14 Td /F1 10 Tf (Ollama) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (EXPERIENCE) Tj
+0 -14 Td /F1 10 Tf (NexusAI Labs, Gurugram \(Lead AI Engineer | Apr 2023 - Present\)) Tj
+0 -14 Td /F1 10 Tf (- Built hybrid dense+sparse RAG platform on Milvus and FastAPI serving 40k enterprise) Tj
+0 -14 Td /F1 10 Tf (queries/day.) Tj
+0 -14 Td /F1 10 Tf (- Implemented multi-step agentic workflows using LangGraph, LangChain, and Pydantic) Tj
+0 -14 Td /F1 10 Tf (validation.) Tj
+0 -14 Td /F1 10 Tf (InsightBot Tech, Noida \(ML Engineer | Jun 2020 - Mar 2023\)) Tj
+0 -14 Td /F1 10 Tf (- Fine-tuned LoRA adapters on Hugging Face Transformers and deployed vLLM inference) Tj
+0 -14 Td /F1 10 Tf (endpoints.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (PROJECTS) Tj
+0 -14 Td /F1 10 Tf (DocuVerify RAG: Citation-grounded PDF Q&A pipeline using Qdrant, FastAPI, and LlamaIndex.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (EDUCATION) Tj
+0 -14 Td /F1 10 Tf (B.Tech in Computer Science, IIT Delhi \(2020\)) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (CERTIFICATIONS) Tj
+0 -14 Td /F1 10 Tf (NVIDIA Generative AI LLMs Associate) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000000260 00000 n 
+0000002324 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2460
+%%EOF

@@ -16,6 +16,12 @@ from talent_pro.rag.matcher import (
     canonicalize_skill,
     location_filter_term,
 )
+from talent_pro.rag.scope import (
+    OUT_OF_SCOPE_MESSAGE,
+    PROJECT_CAPABILITIES,
+    ScopeCheckResult,
+    check_query_scope,
+)
 
 __all__ = [
     "CandidateEvaluation",
@@ -24,9 +30,13 @@ __all__ = [
     "EvidenceCitation",
     "JobMatcher",
     "MatchResult",
+    "OUT_OF_SCOPE_MESSAGE",
+    "PROJECT_CAPABILITIES",
     "ParsedJobDescription",
     "RankedCandidateReport",
+    "ScopeCheckResult",
     "canonicalize_skill",
+    "check_query_scope",
     "location_filter_term",
     "parse_job_description",
     "parse_job_description_heuristic",

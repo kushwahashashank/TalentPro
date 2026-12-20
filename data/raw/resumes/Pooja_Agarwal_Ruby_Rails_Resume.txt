@@ -1,0 +1,27 @@
+Pooja Agarwal
+Senior Ruby on Rails & Full-Stack Engineer | Jaipur, Rajasthan, India
+Email: pooja.agarwal.ror@gmail.com | Phone: +91-9898901218
+LinkedIn: https://linkedin.com/in/pooja-agarwal-rails | GitHub: https://github.com/poojaagarwal-ror
+
+SUMMARY
+Full-Stack Engineer with 5 years of experience building SaaS marketplaces with Ruby on Rails, PostgreSQL, Redis, React.js, and Heroku/AWS.
+
+TECHNICAL SKILLS
+Backend: Ruby, Ruby on Rails, PostgreSQL, Redis, REST API, GraphQL
+Frontend & Cloud: React.js, JavaScript, HTML5, CSS3, Docker, AWS, CircleCI, Git
+
+EXPERIENCE
+CraftBazaar Global, Jaipur (Senior Rails Engineer | Mar 2022 - Present)
+- Scaled B2B marketplace backend on Ruby on Rails, PostgreSQL, and Redis caching.
+- Built vendor analytics widgets in React.js and automated CI via CircleCI.
+LaunchPad Labs, Gurugram (Software Engineer | Jul 2020 - Feb 2022)
+- Delivered GraphQL APIs and Stripe billing workflows in Rails.
+
+PROJECTS
+RailsAuditTrail: Lightweight PostgreSQL JSONB audit gem for Ruby on Rails.
+
+EDUCATION
+B.Tech in Computer Science, MNIT Jaipur (2020)
+
+CERTIFICATIONS
+AWS Certified Developer - Associate

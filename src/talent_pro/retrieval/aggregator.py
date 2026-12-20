@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 from typing import Any, Literal, Mapping, Sequence
 
@@ -78,6 +79,28 @@ def _opt_str(value: Any) -> str | None:
     text = str(value).strip()
     return text or None
 
+def _extract_skills_display(
+    payload: Mapping[str, Any],
+    fallback: tuple[str, ...],
+) -> tuple[str, ...]:
+    raw_list = payload.get("skills_display")
+    if isinstance(raw_list, (list, tuple)) and raw_list:
+        cleaned = tuple(str(s).strip() for s in raw_list if s is not None and str(s).strip())
+        if cleaned:
+            return cleaned
+
+    raw_json = payload.get("skills_display_json")
+    if isinstance(raw_json, str) and raw_json.strip():
+        try:
+            parsed = json.loads(raw_json)
+        except json.JSONDecodeError:
+            return fallback
+        if isinstance(parsed, list) and parsed:
+            cleaned = tuple(str(s).strip() for s in parsed if s is not None and str(s).strip())
+            if cleaned:
+                return cleaned
+
+    return fallback
 
 def _compute_score(scores: Sequence[float], cfg: AggregationConfig) -> float:
     if not scores:
@@ -158,7 +181,7 @@ def aggregate_candidates(
                 matched_sections.append(c.section_type)
 
         skills = tuple(str(s) for s in (top_payload.get("skills") or []))
-        skills_display = tuple(str(s) for s in (top_payload.get("skills_display") or skills))
+        skills_display = _extract_skills_display(top_payload, skills)
 
         results.append(
             CandidateMatch(

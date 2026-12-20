@@ -1,0 +1,27 @@
+Ritika Jain
+Mid-Level Python & Cloud Backend Developer | Jaipur, Rajasthan, India
+Email: ritika.jain.py@gmail.com | Phone: +91-9856789032
+LinkedIn: https://linkedin.com/in/ritika-jain-python | GitHub: https://github.com/ritikajain-py
+
+SUMMARY
+Backend Developer with 2.5 years of experience developing microservices, ETL workflows, and REST APIs in Python, Flask, FastAPI, PostgreSQL, BigQuery, and GCP.
+
+TECHNICAL SKILLS
+Backend: Python, Flask, FastAPI, SQLAlchemy, Pydantic, REST API, pytest
+Cloud & Data: GCP, Google BigQuery, PostgreSQL, Docker, GitHub Actions, ETL
+
+EXPERIENCE
+FinLedger Tech, Jaipur (Backend Developer | Aug 2023 - Present)
+- Built reconciliation REST APIs in Flask and FastAPI backed by PostgreSQL and BigQuery.
+- Added pytest unit/integration suites and Dockerized deployments on Google Cloud Run.
+CloudNine Analytics, Gurugram (Associate Software Engineer | Jun 2022 - Jul 2023)
+- Wrote Python ETL scripts syncing CRM data into GCP BigQuery.
+
+PROJECTS
+BQLoader: Lightweight Python + Pydantic validator for BigQuery batch loads.
+
+EDUCATION
+B.Tech in Computer Science, LNMIIT Jaipur (2022)
+
+CERTIFICATIONS
+Google Cloud Associate Cloud Engineer

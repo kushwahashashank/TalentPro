@@ -291,5 +291,91 @@ class ZillizResumeRepository:
         stats = self._client.get_collection_stats(self._collection_name)
         return int(stats.get("row_count", 0))
 
+    def list_candidate_summaries(
+        self,
+        *,
+        page_size: int = 500,
+        max_rows: int = 16_000,
+    ) -> list[dict[str, Any]]:
+        """Return one deduplicated metadata summary dict per candidate_id with chunk_count."""
+        fields = [
+            "candidate_id",
+            "candidate_name",
+            "source_file",
+            "email",
+            "location_display",
+            "seniority_level",
+            "years_experience",
+            "has_years_experience",
+            "skills",
+            "skills_display_json",
+            "extraction_source",
+        ]
+        grouped: dict[str, dict[str, Any]] = {}
+        offset = 0
+
+        while offset < max_rows:
+            batch = self._client.query(
+                collection_name=self._collection_name,
+                filter='candidate_id != ""',
+                output_fields=fields,
+                limit=min(page_size, max_rows - offset),
+                offset=offset,
+                consistency_level="Strong",
+            )
+            if not batch:
+                break
+
+            for row in batch:
+                cand_id = str(row.get("candidate_id") or "").strip()
+                if not cand_id:
+                    continue
+                if cand_id not in grouped:
+                    has_years = bool(row.get("has_years_experience"))
+                    raw_years = row.get("years_experience")
+                    years_val: float | None = None
+                    if has_years and raw_years is not None:
+                        try:
+                            num = float(raw_years)
+                            if num >= 0:
+                                years_val = round(num, 2)
+                        except (TypeError, ValueError):
+                            years_val = None
+
+                    skills = [str(s) for s in (row.get("skills") or [])]
+                    skills_display = list(skills)
+                    raw_json = row.get("skills_display_json")
+                    if isinstance(raw_json, str) and raw_json.strip():
+                        try:
+                            parsed = json.loads(raw_json)
+                            if isinstance(parsed, list) and parsed:
+                                skills_display = [str(s) for s in parsed]
+                        except json.JSONDecodeError:
+                            pass
+
+                    grouped[cand_id] = {
+                        "candidate_id": cand_id,
+                        "candidate_name": row.get("candidate_name") or None,
+                        "source_file": row.get("source_file") or None,
+                        "email": row.get("email") or None,
+                        "location_display": row.get("location_display") or None,
+                        "seniority_level": str(row.get("seniority_level") or "unknown").lower(),
+                        "years_experience": years_val,
+                        "has_years_experience": years_val is not None,
+                        "skills": skills,
+                        "skills_display": skills_display,
+                        "extraction_source": row.get("extraction_source") or None,
+                        "chunk_count": 0,
+                    }
+                grouped[cand_id]["chunk_count"] += 1
+
+            offset += len(batch)
+            if len(batch) < page_size:
+                break
+
+        summaries = list(grouped.values())
+        summaries.sort(key=lambda r: (r["candidate_name"] or r["source_file"] or r["candidate_id"]).lower())
+        return summaries
+
     def close(self) -> None:
         self._client.close()

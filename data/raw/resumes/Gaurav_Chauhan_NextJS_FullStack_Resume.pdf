@@ -1,0 +1,68 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 1845 >>
+stream
+BT
+/F2 13 Tf
+50 755 Td
+/F2 14 Tf (Gaurav Chauhan) Tj
+0 -14 Td /F1 10 Tf (Full-Stack TypeScript Engineer \(Next.js / React\) | Bengaluru, Karnataka, India) Tj
+0 -14 Td /F1 10 Tf (Email: gaurav.chauhan.ts@gmail.com | Phone: +91-9823456729) Tj
+0 -14 Td /F1 10 Tf (LinkedIn: https://linkedin.com/in/gaurav-chauhan-nextjs | GitHub:) Tj
+0 -14 Td /F1 10 Tf (https://github.com/gauravchauhan-dev) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (SUMMARY) Tj
+0 -14 Td /F1 10 Tf (Full-Stack Engineer with 4 years of experience shipping SaaS products end-to-end with) Tj
+0 -14 Td /F1 10 Tf (Next.js, React, TypeScript, tRPC, Prisma, Supabase, PostgreSQL, and Vercel.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (TECHNICAL SKILLS) Tj
+0 -14 Td /F1 10 Tf (Frontend: Next.js, React, TypeScript, Tailwind CSS, Zustand, React Query, Shadcn UI) Tj
+0 -14 Td /F1 10 Tf (Backend & Infra: Node.js, tRPC, Prisma, PostgreSQL, Supabase, Stripe, Vercel, Playwright) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (EXPERIENCE) Tj
+0 -14 Td /F1 10 Tf (LaunchFlow AI, Bengaluru \(Full-Stack Engineer | Jun 2023 - Present\)) Tj
+0 -14 Td /F1 10 Tf (- Built SaaS workflow studio in Next.js App Router, React, TypeScript, tRPC, and Prisma.) Tj
+0 -14 Td /F1 10 Tf (- Managed Supabase Postgres auth/RLS policies and deployed edge previews on Vercel.) Tj
+0 -14 Td /F1 10 Tf (DocuSync, Noida \(Software Engineer | Jul 2021 - May 2023\)) Tj
+0 -14 Td /F1 10 Tf (- Developed collaborative document viewer using React Query, Zustand, and Tailwind CSS.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (PROJECTS) Tj
+0 -14 Td /F1 10 Tf (SaaSStarterKit: Open-source Next.js + Prisma + Supabase + Playwright boilerplate.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (EDUCATION) Tj
+0 -14 Td /F1 10 Tf (B.Tech in Computer Science, IIIT Delhi \(2021\)) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (CERTIFICATIONS) Tj
+0 -14 Td /F1 10 Tf (Vercel Next.js Foundations) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000000260 00000 n 
+0000002157 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2293
+%%EOF

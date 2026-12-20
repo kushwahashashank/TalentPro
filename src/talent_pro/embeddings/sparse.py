@@ -6,6 +6,8 @@ import re
 from collections import Counter
 from collections.abc import Sequence
 
+from talent_pro.skills import SKIP_HEURISTIC_ALIASES, extract_skills_from_text, get_skill_aliases
+
 _STOPWORDS: frozenset[str] = frozenset(
     {
         "a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "has", "have",
@@ -74,4 +76,18 @@ class SparseEmbedder:
         for token, tf in counts.items():
             idx = _token_to_index(token)
             weights[idx] = weights.get(idx, 0.0) + float(1.0 + math.log(tf))
+
+        # Expand recognized technical skills with their unambiguous lexical variants
+        # (e.g. "react js" <-> "reactjs" <-> "react.js") so BM25/IP hits any resume spelling.
+        for skill in extract_skills_from_text(text):
+            for alias in get_skill_aliases(skill):
+                if alias in SKIP_HEURISTIC_ALIASES or " " in alias:
+                    continue
+                for alias_tok in tokenize_technical_text(alias):
+                    if alias_tok in SKIP_HEURISTIC_ALIASES:
+                        continue
+                    idx = _token_to_index(alias_tok)
+                    if idx not in weights:
+                        weights[idx] = 0.65
+
         return weights

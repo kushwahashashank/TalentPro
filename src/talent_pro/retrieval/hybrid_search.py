@@ -101,7 +101,11 @@ class HybridResumeRetriever:
             raise ValueError("limit must be >= 1.")
 
         active_filters = RetrievalFilters() if filters is None else filters
-        filter_expr = build_milvus_filter(active_filters, extra_expr=extra_expr)
+        filter_expr = build_milvus_filter(
+            active_filters,
+            extra_expr=extra_expr,
+            expand_skill_aliases=True,
+        )
         effective_rrf_k = self._settings.zilliz.rrf_k if rrf_k is None else rrf_k
 
         dense_vec = self._dense.embed_query(cleaned_query)

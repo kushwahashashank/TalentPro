@@ -1,0 +1,69 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 1871 >>
+stream
+BT
+/F2 13 Tf
+50 755 Td
+/F2 14 Tf (Ishita Banerjee) Tj
+0 -14 Td /F1 10 Tf (Computer Vision & Deep Learning Engineer | Bengaluru, Karnataka, India) Tj
+0 -14 Td /F1 10 Tf (Email: ishita.banerjee.cv@gmail.com | Phone: +91-9822233420) Tj
+0 -14 Td /F1 10 Tf (LinkedIn: https://linkedin.com/in/ishita-banerjee-cv | GitHub:) Tj
+0 -14 Td /F1 10 Tf (https://github.com/ishitabanerjee-cv) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (SUMMARY) Tj
+0 -14 Td /F1 10 Tf (Computer Vision Engineer with 4 years of experience deploying object detection and OCR) Tj
+0 -14 Td /F1 10 Tf (pipelines using PyTorch, TensorFlow, OpenCV, FastAPI, and Docker.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (TECHNICAL SKILLS) Tj
+0 -14 Td /F1 10 Tf (CV & ML: Computer Vision, Deep Learning, PyTorch, TensorFlow, Keras, OpenCV, scikit-learn) Tj
+0 -14 Td /F1 10 Tf (Deployment: Python, FastAPI, Docker, Kubernetes, AWS, MLOps, MLflow) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (EXPERIENCE) Tj
+0 -14 Td /F1 10 Tf (VisionGrid Robotics, Bengaluru \(Computer Vision Engineer | Apr 2023 - Present\)) Tj
+0 -14 Td /F1 10 Tf (- Trained real-time defect inspection models in PyTorch and OpenCV deployed via FastAPI) Tj
+0 -14 Td /F1 10 Tf (and Docker.) Tj
+0 -14 Td /F1 10 Tf (- Managed model registry and GPU training runs in MLflow on Kubernetes.) Tj
+0 -14 Td /F1 10 Tf (DocuScan AI, Hyderabad \(ML Engineer | Aug 2021 - Mar 2023\)) Tj
+0 -14 Td /F1 10 Tf (- Built invoice OCR preprocessing and classification pipelines in TensorFlow and Keras.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (PROJECTS) Tj
+0 -14 Td /F1 10 Tf (EdgeInspect: Quantized ONNX/PyTorch inspection service for factory cameras.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (EDUCATION) Tj
+0 -14 Td /F1 10 Tf (M.Tech in Artificial Intelligence, IISc Bengaluru \(2021\)) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (CERTIFICATIONS) Tj
+0 -14 Td /F1 10 Tf (NVIDIA Deep Learning Institute: Computer Vision) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000000260 00000 n 
+0000002183 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2319
+%%EOF

@@ -549,6 +549,8 @@ def main(argv: list[str] | None = None) -> int:
                     allow_heuristic_fallback=True,
                 )
                 match_res = matcher.match(parsed, top_k=args.top_k)
+                if explain_llm is not None and args.sleep_seconds > 0:
+                    time.sleep(args.sleep_seconds)
                 report = explainer.explain(match_res, allow_heuristic_fallback=True)
                 case_results.append(_score_case(case, parsed, match_res, report))
 

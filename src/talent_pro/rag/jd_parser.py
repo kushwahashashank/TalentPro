@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal, Mapping, Sequence
 
+from talent_pro.skills import dedupe_and_canonicalize_skills, extract_skills_from_text
+
 logger = logging.getLogger(__name__)
 
 ParseSource = Literal["llm", "heuristic_fallback"]
@@ -34,64 +36,6 @@ _ALLOWED_SENIORITIES: frozenset[str] = frozenset(
         "executive",
     }
 )
-
-_HEURISTIC_SKILL_DISPLAY: dict[str, str] = {
-    "python": "Python",
-    "typescript": "TypeScript",
-    "javascript": "JavaScript",
-    "java": "Java",
-    "c++": "C++",
-    "c#": "C#",
-    "golang": "Go",
-    "rust": "Rust",
-    "sql": "SQL",
-    "postgresql": "PostgreSQL",
-    "postgres": "PostgreSQL",
-    "mysql": "MySQL",
-    "mongodb": "MongoDB",
-    "redis": "Redis",
-    "sqlite": "SQLite",
-    "fastapi": "FastAPI",
-    "django": "Django",
-    "flask": "Flask",
-    "sqlalchemy": "SQLAlchemy",
-    "pydantic": "Pydantic",
-    "pytest": "pytest",
-    "node.js": "Node.js",
-    "nodejs": "Node.js",
-    "express": "Express",
-    "react": "React",
-    "next.js": "Next.js",
-    "angular": "Angular",
-    "redux": "Redux",
-    "docker": "Docker",
-    "kubernetes": "Kubernetes",
-    "k8s": "Kubernetes",
-    "aws": "AWS",
-    "azure": "Azure",
-    "gcp": "GCP",
-    "ci/cd": "CI/CD",
-    "git": "Git",
-    "linux": "Linux",
-    "kafka": "Kafka",
-    "airflow": "Airflow",
-    "spark": "Spark",
-    "pandas": "pandas",
-    "numpy": "NumPy",
-    "scikit-learn": "scikit-learn",
-    "pytorch": "PyTorch",
-    "tensorflow": "TensorFlow",
-    "langchain": "LangChain",
-    "milvus": "Milvus",
-    "qdrant": "Qdrant",
-    "rag": "RAG",
-    "rest api": "RESTful APIs",
-    "rest apis": "RESTful APIs",
-    "restful api": "RESTful APIs",
-    "restful apis": "RESTful APIs",
-    "graphql": "GraphQL",
-    "etl": "ETL",
-}
 
 _PREFERRED_HEADER_RE = re.compile(
     r"^\s*(?:#{1,6}\s*|\*{1,2})?"
@@ -237,18 +181,7 @@ def _invoke_llm_json(llm_client: Any, *, system_prompt: str, user_prompt: str) -
 
 
 def _dedupe_skills(raw_skills: Sequence[str]) -> tuple[tuple[str, ...], tuple[str, ...]]:
-    norm_out: list[str] = []
-    disp_out: list[str] = []
-    seen: set[str] = set()
-    for item in raw_skills:
-        display = re.sub(r"\s+", " ", str(item).strip())
-        norm = display.lower()
-        if not norm or norm in seen:
-            continue
-        seen.add(norm)
-        norm_out.append(norm)
-        disp_out.append(display)
-    return tuple(norm_out), tuple(disp_out)
+    return dedupe_and_canonicalize_skills(raw_skills)
 
 
 def _opt_str(value: Any) -> str | None:
@@ -300,16 +233,7 @@ def _build_default_query(
 
 
 def _extract_skills_from_text(text: str) -> list[str]:
-    found: list[str] = []
-    seen_display: set[str] = set()
-    for token, display in _HEURISTIC_SKILL_DISPLAY.items():
-        pattern = rf"(?<![a-z0-9]){re.escape(token)}(?![a-z0-9])"
-        if re.search(pattern, text, flags=re.IGNORECASE):
-            key = display.lower()
-            if key not in seen_display:
-                seen_display.add(key)
-                found.append(display)
-    return found
+    return extract_skills_from_text(text)
 
 
 def parse_job_description_heuristic(raw_text: str, *, warnings: Sequence[str] = ()) -> ParsedJobDescription:
@@ -428,8 +352,15 @@ def parse_job_description(
     raw_nice = data.get("nice_to_have_skills")
     req_norm, req_disp = _dedupe_skills(raw_req if isinstance(raw_req, list) else [])
     req_set = set(req_norm)
-    nice_filtered = [s for s in (raw_nice if isinstance(raw_nice, list) else []) if str(s).strip().lower() not in req_set]
-    nice_norm, nice_disp = _dedupe_skills(nice_filtered)
+    nice_norm_raw, nice_disp_raw = _dedupe_skills(raw_nice if isinstance(raw_nice, list) else [])
+    nice_pairs = [(n, d) for n, d in zip(nice_norm_raw, nice_disp_raw) if n not in req_set]
+    nice_norm = tuple(n for n, _ in nice_pairs)
+    nice_disp = tuple(d for _, d in nice_pairs)
+
+    if not req_norm and not nice_norm:
+        inferred = _extract_skills_from_text(cleaned)
+        if inferred:
+            req_norm, req_disp = _dedupe_skills(inferred)
 
     raw_sen = data.get("seniority_levels")
     seniorities: list[str] = []

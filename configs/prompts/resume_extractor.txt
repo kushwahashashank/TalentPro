@@ -7,7 +7,7 @@ OUTPUT KEYS:
 - "location": string formatted as "City, State/Country" or null
 - "linkedin_url": string or null
 - "github_url": string or null
-- "total_years_exp": number (float >= 0.0, <= 60.0)
+- "total_years_exp": number (float >= 0.0, <= 60.0) or null
 - "seniority_level": one of ["intern", "entry", "mid", "senior", "lead", "principal", "executive", "unknown"]
 - "role_titles": array of strings
 - "skills": array of strings
@@ -26,14 +26,13 @@ STRICT RULES:
 3. Experience Calculation ("total_years_exp"):
    - Estimate total professional work experience in years from explicit employment date ranges or stated totals.
    - Do not double-count overlapping roles or internships.
-   - If the resume contains no real dates or experience totals (or only placeholders), return 0.0.
-   - If employment dates are missing or placeholders (e.g., "[Dates]", "[Year]"), return null for total_years_exp instead of 0.0.
+   - If the resume contains no real employment dates or experience totals, or only placeholders (e.g., "[Dates]", "[Year]"), return null for total_years_exp instead of 0.0.
 4. Seniority Mapping ("seniority_level"):
    - Choose strictly from: "intern", "entry", "mid", "senior", "lead", "principal", "executive", "unknown".
    - Infer from the candidate's most recent/current role title and stated years when clear; otherwise return "unknown".
 5. Canonical Arrays (deduplicated, preserving meaningful order):
    - "role_titles": distinct job titles held (exclude company names and date ranges).
-   - "skills": concrete programming languages, frameworks, databases, cloud/DevOps tools, APIs, and technical domains. Use concise canonical names (e.g., "Python", "TypeScript", "React", "Next.js", "Node.js", "Express.js", "FastAPI", "PostgreSQL", "Docker", "Kubernetes", "REST API", "CI/CD", "Git"). Avoid vague filler phrases such as "clean architecture" or "automated testing".
+   - "skills": concrete programming languages, frameworks, databases, cloud/DevOps tools, APIs, and technical domains explicitly mentioned ANYWHERE in the resume (Summary, Skills, Experience, and Projects—not just the Skills heading). Use concise canonical names (e.g., "Python", "TypeScript", "React", "Next.js", "Node.js", "Express.js", "FastAPI", "PostgreSQL", "Docker", "Kubernetes", "Pydantic", "REST API", "CI/CD", "Git"). Avoid vague filler phrases such as "clean architecture" or "automated testing".
    - "education_degrees": degree and major only (e.g., "B.Tech in Computer Science and Engineering", "Bachelor of Science in Computer Science").
    - "certifications": formal certifications or licenses only.
    - "languages": spoken human languages only (never programming languages).

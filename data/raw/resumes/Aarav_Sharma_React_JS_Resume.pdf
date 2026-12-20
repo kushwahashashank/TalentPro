@@ -1,0 +1,70 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 1878 >>
+stream
+BT
+/F2 13 Tf
+50 755 Td
+/F2 14 Tf (Aarav Sharma) Tj
+0 -14 Td /F1 10 Tf (Senior Frontend Engineer | Bengaluru, Karnataka, India) Tj
+0 -14 Td /F1 10 Tf (Email: aarav.sharma.dev@gmail.com | Phone: +91-9811234501) Tj
+0 -14 Td /F1 10 Tf (LinkedIn: https://linkedin.com/in/aarav-sharma-frontend | GitHub:) Tj
+0 -14 Td /F1 10 Tf (https://github.com/aaravsharma-ui) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (SUMMARY) Tj
+0 -14 Td /F1 10 Tf (Frontend Engineer with 4.5 years of experience building scalable SPAs and design systems) Tj
+0 -14 Td /F1 10 Tf (using React JS, TypeScript, Next.js, and Redux.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (TECHNICAL SKILLS) Tj
+0 -14 Td /F1 10 Tf (Frontend: React JS, Next.js, TypeScript, JavaScript, Redux, Tailwind CSS, HTML5, CSS3) Tj
+0 -14 Td /F1 10 Tf (Testing & Tooling: Jest, Playwright, Vite, Webpack, Git, CI/CD, REST API) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (EXPERIENCE) Tj
+0 -14 Td /F1 10 Tf (PaySprint Fintech, Bengaluru \(Senior Frontend Engineer | May 2023 - Present\)) Tj
+0 -14 Td /F1 10 Tf (- Architected merchant checkout dashboard in React JS and TypeScript serving 120k+ daily) Tj
+0 -14 Td /F1 10 Tf (users.) Tj
+0 -14 Td /F1 10 Tf (- Migrated legacy bundle from Webpack to Vite, cutting build times by 55%.) Tj
+0 -14 Td /F1 10 Tf (ShopKart Technologies, Bengaluru \(Frontend Developer | Jul 2021 - Apr 2023\)) Tj
+0 -14 Td /F1 10 Tf (- Built SSR storefront pages with Next.js, Redux Toolkit, and Tailwind CSS.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (PROJECTS) Tj
+0 -14 Td /F1 10 Tf (FinDash UI Kit: Open-source accessible React JS component library tested with Jest and) Tj
+0 -14 Td /F1 10 Tf (Playwright.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (EDUCATION) Tj
+0 -14 Td /F1 10 Tf (B.Tech in Computer Science, NIT Surathkal \(2021\)) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (CERTIFICATIONS) Tj
+0 -14 Td /F1 10 Tf (Meta Front-End Developer Professional Certificate) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000000260 00000 n 
+0000002190 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2326
+%%EOF

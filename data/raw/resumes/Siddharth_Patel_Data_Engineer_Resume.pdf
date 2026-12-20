@@ -1,0 +1,71 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 1954 >>
+stream
+BT
+/F2 13 Tf
+50 755 Td
+/F2 14 Tf (Siddharth Patel) Tj
+0 -14 Td /F1 10 Tf (Senior Data Engineer | Ahmedabad, Gujarat, India) Tj
+0 -14 Td /F1 10 Tf (Email: siddharth.patel.de@gmail.com | Phone: +91-9899012309) Tj
+0 -14 Td /F1 10 Tf (LinkedIn: https://linkedin.com/in/siddharth-patel-de | GitHub:) Tj
+0 -14 Td /F1 10 Tf (https://github.com/sidpatel-data) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (SUMMARY) Tj
+0 -14 Td /F1 10 Tf (Data Engineer with 5 years of experience building batch and streaming lakehouse pipelines) Tj
+0 -14 Td /F1 10 Tf (using PySpark, Apache Spark, Kafka, Airflow, dbt, Snowflake, and BigQuery.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (TECHNICAL SKILLS) Tj
+0 -14 Td /F1 10 Tf (Data Engineering: PySpark, Apache Spark, Apache Airflow, Kafka, dbt, ETL, Hadoop, Hive) Tj
+0 -14 Td /F1 10 Tf (Warehouses & Cloud: Snowflake, Google BigQuery, AWS S3, Redshift, Python, SQL, Docker) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (EXPERIENCE) Tj
+0 -14 Td /F1 10 Tf (OmniCommerce Data, Ahmedabad \(Senior Data Engineer | May 2022 - Present\)) Tj
+0 -14 Td /F1 10 Tf (- Built medallion ETL pipelines using PySpark, Airflow, and dbt loading 2TB/day into) Tj
+0 -14 Td /F1 10 Tf (Snowflake.) Tj
+0 -14 Td /F1 10 Tf (- Streamed clickstream events via Kafka into BigQuery for near real-time merchandising) Tj
+0 -14 Td /F1 10 Tf (analytics.) Tj
+0 -14 Td /F1 10 Tf (DataBridge Analytics, Mumbai \(Data Engineer | Aug 2020 - Apr 2022\)) Tj
+0 -14 Td /F1 10 Tf (- Migrated legacy Hive jobs to Apache Spark on AWS EMR, cutting compute spend by 35%.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (PROJECTS) Tj
+0 -14 Td /F1 10 Tf (LakehouseDQ: Automated data quality assertion framework for dbt and Snowflake.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (EDUCATION) Tj
+0 -14 Td /F1 10 Tf (B.Tech in ICT, DA-IICT Gandhinagar \(2020\)) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (CERTIFICATIONS) Tj
+0 -14 Td /F1 10 Tf (SnowPro Core Certification) Tj
+0 -14 Td /F1 10 Tf (Databricks Certified Data Engineer Associate) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000000260 00000 n 
+0000002266 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2402
+%%EOF

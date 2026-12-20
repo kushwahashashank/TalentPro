@@ -21,6 +21,8 @@ from talent_pro.rag import (
     MatchResult,
     ParsedJobDescription,
     RankedCandidateReport,
+    ScopeCheckResult,
+    check_query_scope,
     parse_job_description,
 )
 from talent_pro.retrieval import HybridResumeRetriever
@@ -152,6 +154,47 @@ def _serialize_report(
         "total_candidates": len(evaluations),
         "evaluations": evaluations,
     }
+
+
+def _serialize_out_of_scope(scope: ScopeCheckResult) -> dict[str, Any]:
+    return {
+        "in_scope": False,
+        "scope_reason": scope.reason,
+        "scope_source": scope.source,
+        "scope_message": scope.message,
+        "capabilities": list(scope.capabilities),
+        "parsed_jd": {
+            "role_title": None,
+            "parse_source": f"scope_guard:{scope.source}",
+            "required_skills": [],
+            "nice_to_have_skills": [],
+            "seniority_levels": [],
+            "min_years_experience": None,
+            "max_years_experience": None,
+            "location": None,
+            "remote_allowed": False,
+            "search_query": "",
+            "warnings": [],
+        },
+        "retrieval": {
+            "applied_stage": "out_of_scope",
+            "relaxed_fields": [],
+            "applied_filter_expr": None,
+            "total_chunks_retrieved": 0,
+        },
+        "explanation_source": "scope_guard",
+        "warnings": [],
+        "total_candidates": 0,
+        "evaluations": [],
+    }
+
+
+def _print_out_of_scope_report(data: dict[str, Any]) -> None:
+    print("=== Out of Scope ===")
+    print(data["scope_message"])
+    print("\nWhat TalentPro can help you with:")
+    for item in data["capabilities"]:
+        print(f"  - {item}")
 
 
 def _print_text_report(data: dict[str, Any]) -> None:
@@ -326,6 +369,19 @@ def main(argv: list[str] | None = None) -> int:
             return 1
 
     allow_fallback = not args.no_fallback
+
+    scope = check_query_scope(jd_text, llm_client=llm_client)
+    if not scope.in_scope:
+        payload = _serialize_out_of_scope(scope)
+        if args.output:
+            out_path = Path(args.output).expanduser()
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        if args.as_json:
+            print(json.dumps(payload, indent=2, ensure_ascii=False))
+        else:
+            _print_out_of_scope_report(payload)
+        return 0
 
     stdout_target = sys.stderr if args.as_json else sys.stdout
     with contextlib.redirect_stdout(stdout_target):

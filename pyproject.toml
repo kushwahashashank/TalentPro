@@ -7,8 +7,10 @@ name = "talent-pro"
 version = "0.1.0"
 requires-python = ">=3.10"
 dependencies = [
+    "fastapi>=0.162.5",
     "google-genai>=2.33.0",
     "groq>=1.7.0",
+    "httpx>=0.29.0",
     "ollama>=0.6.5",
     "pydantic>=2.14.4",
     "pymilvus>=3.0.5",
@@ -16,8 +18,10 @@ dependencies = [
     "pytest>=9.2.0",
     "python-docx>=1.2.0",
     "python-dotenv>=1.2.4",
+    "python-multipart>=0.0.32",
     "pyyaml>=6.0.5",
     "sentence-transformers>=6.3.0",
+    "uvicorn>=0.54.0",
 ]
 
 [tool.setuptools.packages.find]

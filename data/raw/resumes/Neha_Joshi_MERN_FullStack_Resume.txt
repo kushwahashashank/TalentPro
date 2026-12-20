@@ -1,0 +1,27 @@
+Neha Joshi
+Full-Stack MERN Developer | Pune, Maharashtra, India
+Email: neha.joshi.mern@gmail.com | Phone: +91-9888901208
+LinkedIn: https://linkedin.com/in/neha-joshi-mern | GitHub: https://github.com/nehajoshi-fs
+
+SUMMARY
+Full-Stack Developer with 3 years of experience shipping web products with MongoDB, Express.js, ReactJS, Node.js, TypeScript, and Tailwind CSS.
+
+TECHNICAL SKILLS
+Frontend: ReactJS, Next.js, TypeScript, JavaScript, Redux, Material UI, Tailwind CSS
+Backend & DB: Node.js, Express.js, MongoDB, Mongoose, Redis, REST API, JWT, Socket.IO, Docker
+
+EXPERIENCE
+EduSpark Learning, Pune (Full-Stack Developer | Jan 2023 - Present)
+- Built live classroom collaboration using ReactJS, Node.js, Express.js, and Socket.IO.
+- Secured multi-tenant REST APIs using JWT and OAuth2 backed by MongoDB and Redis.
+WebCraft Studio, Indore (Junior Developer | Jul 2022 - Dec 2022)
+- Developed admin portals in ReactJS, Material UI, and Express.js.
+
+PROJECTS
+CollabBoard: Real-time kanban board built with MERN stack and Socket.IO.
+
+EDUCATION
+B.Tech in Computer Science, SGSITS Indore (2022)
+
+CERTIFICATIONS
+MongoDB Certified Developer Associate

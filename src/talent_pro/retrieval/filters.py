@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Sequence
 
+from talent_pro.skills import get_skill_aliases
+
 
 def _escape_expr_str(value: str) -> str:
     return value.replace("\\", "\\\\").replace('"', '\\"')
@@ -49,6 +51,7 @@ def build_milvus_filter(
     filters: RetrievalFilters | None = None,
     *,
     extra_expr: str | None = None,
+    expand_skill_aliases: bool = False,
 ) -> str | None:
     """Compile structured filters into a Milvus/Zilliz boolean filter expression."""
     if filters is None:
@@ -57,12 +60,28 @@ def build_milvus_filter(
     clauses: list[str] = []
 
     req_skills = _normalize_items(filters.required_skills, lower=True)
-    if len(req_skills) == 1:
+    if expand_skill_aliases and req_skills:
+        for skill in req_skills:
+            aliases = list(dict.fromkeys(get_skill_aliases(skill)))
+            if len(aliases) == 1:
+                clauses.append(f'array_contains(skills, "{_escape_expr_str(aliases[0])}")')
+            else:
+                clauses.append(f"array_contains_any(skills, {_format_str_list(aliases)})")
+    elif len(req_skills) == 1:
         clauses.append(f'array_contains(skills, "{_escape_expr_str(req_skills[0])}")')
     elif len(req_skills) > 1:
         clauses.append(f"array_contains_all(skills, {_format_str_list(req_skills)})")
 
     any_skills = _normalize_items(filters.any_skills, lower=True)
+    if expand_skill_aliases and any_skills:
+        expanded_any: list[str] = []
+        seen_any: set[str] = set()
+        for skill in any_skills:
+            for alias in get_skill_aliases(skill):
+                if alias not in seen_any:
+                    seen_any.add(alias)
+                    expanded_any.append(alias)
+        any_skills = expanded_any
     if len(any_skills) == 1:
         clauses.append(f'array_contains(skills, "{_escape_expr_str(any_skills[0])}")')
     elif len(any_skills) > 1:

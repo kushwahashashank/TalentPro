@@ -159,8 +159,44 @@ def _heuristic_evaluation(record: CandidateMatchRecord, jd_min_years: float | No
         explanation_source="heuristic_fallback",
     )
 
+_RANKER_MAX_CHUNKS = 3
+_RANKER_MAX_CHUNK_CHARS = 500
+_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
 
-def _build_ranker_payload(match_result: MatchResult, *, max_chunks: int = 4, max_chunk_chars: int = 700) -> str:
+
+def _excerpt_sentences(
+    text: str,
+    *,
+    max_sentences: int = 5,
+    max_chars: int = _RANKER_MAX_CHUNK_CHARS,
+) -> list[str]:
+    collapsed = re.sub(r"\s+", " ", text).strip()
+    if not collapsed:
+        return []
+    parts = [p.strip() for p in _SENTENCE_SPLIT_RE.split(collapsed) if p.strip()]
+    out: list[str] = []
+    used = 0
+    for part in parts:
+        remaining = max_chars - used
+        if len(out) >= max_sentences or (remaining < 40 and out):
+            break
+        if len(part) <= remaining:
+            snippet = part
+        else:
+            cut = part[:remaining]
+            space = cut.rfind(" ")
+            snippet = (cut[:space] if space > int(remaining * 0.6) else cut).rstrip()
+        if snippet:
+            out.append(snippet)
+            used += len(snippet)
+    return out
+
+def _build_ranker_payload(
+    match_result: MatchResult,
+    *,
+    max_chunks: int = _RANKER_MAX_CHUNKS,
+    max_chunk_chars: int = _RANKER_MAX_CHUNK_CHARS,
+) -> str:
     jd = match_result.jd
     candidates_block = []
     for rec in match_result.matches:
@@ -182,7 +218,12 @@ def _build_ranker_payload(match_result: MatchResult, *, max_chunks: int = 4, max
                     {
                         "chunk_id": ch.chunk_id,
                         "section_type": ch.section_type,
-                        "text": re.sub(r"\s+", " ", ch.text).strip()[:max_chunk_chars],
+                        "sentences": [
+                            {"index": idx, "text": sent}
+                            for idx, sent in enumerate(
+                                _excerpt_sentences(ch.text, max_chars=max_chunk_chars)
+                            )
+                        ],
                     }
                     for ch in c.matched_chunks[:max_chunks]
                 ],
@@ -311,7 +352,22 @@ class CandidateExplainer:
                         if chunk_counts.get(chunk_id, 0) >= self._max_citations_per_chunk:  
                             continue
                         chunk = valid_chunks[chunk_id]
-                        quote = re.sub(r"\s+", " ", str(ev.get("quote") or chunk.text)).strip()[:180]
+                        raw_idx = ev.get("sentence_index")
+                        if isinstance(raw_idx, str) and raw_idx.strip().isdigit():
+                            raw_idx = int(raw_idx.strip())
+                        sents = _excerpt_sentences(chunk.text, max_chars=_RANKER_MAX_CHUNK_CHARS)
+                        if (
+                            isinstance(raw_idx, int)
+                            and not isinstance(raw_idx, bool)
+                            and 0 <= raw_idx < len(sents)
+                        ):
+                            quote = sents[raw_idx][:180]
+                        elif ev.get("quote"):
+                            quote = re.sub(r"\s+", " ", str(ev["quote"])).strip()[:180]
+                        elif sents:
+                            quote = sents[0][:180]
+                        else:
+                            quote = re.sub(r"\s+", " ", chunk.text).strip()[:180]
                         relevance = re.sub(r"\s+", " ", str(ev.get("relevance") or "")).strip()
                         verified_evidence.append(
                             EvidenceCitation(

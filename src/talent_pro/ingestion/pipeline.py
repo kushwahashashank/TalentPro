@@ -14,6 +14,7 @@ from talent_pro.ingestion.chunker import ChunkingConfig, chunk_resume
 from talent_pro.ingestion.cleaner import clean_text
 from talent_pro.ingestion.loaders import load_resume
 from talent_pro.ingestion.metadata_extractor import extract_metadata
+from talent_pro.skills import canonicalize_skill_display
 from talent_pro.utils.hashing import derive_candidate_id, sha256_file, sha256_text
 from talent_pro.vectorstore import ChunkRecord, ZillizResumeRepository
 
@@ -97,7 +98,7 @@ def _normalize_skills(raw_skills: Any) -> tuple[list[str], list[str]]:
     lowered: list[str] = []
     seen: set[str] = set()
     for item in raw_skills:
-        text = str(item).strip()
+        text = canonicalize_skill_display(str(item))
         if not text:
             continue
         low = text.lower()

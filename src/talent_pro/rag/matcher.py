@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
 from typing import Protocol, Sequence
 
@@ -8,39 +7,7 @@ from talent_pro.rag.jd_parser import ParsedJobDescription
 from talent_pro.retrieval.aggregator import CandidateMatch
 from talent_pro.retrieval.filters import RetrievalFilters
 from talent_pro.retrieval.hybrid_search import RetrievalResult
-
-_SKILL_ALIAS_MAP: dict[str, str] = {
-    "python3": "python",
-    "python 3": "python",
-    "py3": "python",
-    "postgres": "postgresql",
-    "psql": "postgresql",
-    "k8s": "kubernetes",
-    "node": "node.js",
-    "nodejs": "node.js",
-    "node js": "node.js",
-    "reactjs": "react",
-    "react.js": "react",
-    "nextjs": "next.js",
-    "next js": "next.js",
-    "expressjs": "express",
-    "express.js": "express",
-    "express js": "express",
-    "rest api": "restful apis",
-    "rest apis": "restful apis",
-    "restful api": "restful apis",
-    "restful": "restful apis",
-    "golang": "go",
-    "ci/cd pipelines": "ci/cd",
-    "cicd": "ci/cd",
-    "sklearn": "scikit-learn",
-    "scikit learn": "scikit-learn",
-    "js": "javascript",
-    "ts": "typescript",
-    "amazon web services": "aws",
-    "google cloud platform": "gcp",
-    "google cloud": "gcp",
-}
+from talent_pro.skills import canonicalize_skill
 
 
 class CandidateRetrieverProtocol(Protocol):
@@ -48,7 +15,7 @@ class CandidateRetrieverProtocol(Protocol):
         self,
         query: str,
         *,
-        top_k: int = 5,
+        top_k: int = 10,
         filters: RetrievalFilters | None = None,
     ) -> RetrievalResult: ...
 
@@ -80,11 +47,6 @@ class MatchResult:
     matches: tuple[CandidateMatchRecord, ...]
 
 
-def canonicalize_skill(skill: str) -> str:
-    norm = re.sub(r"\s+", " ", skill.strip().lower())
-    return _SKILL_ALIAS_MAP.get(norm, norm)
-
-
 def location_filter_term(location: str | None) -> str | None:
     """Use the leading city/region segment for Milvus LIKE so 'Bengaluru, India' matches 'Bengaluru'."""
     if not location:
@@ -114,7 +76,9 @@ def _compute_skill_overlap(
 
 def _build_filter_ladder(jd: ParsedJobDescription) -> list[tuple[str, RetrievalFilters, tuple[str, ...]]]:
     loc_term = location_filter_term(jd.location) if not jd.remote_allowed else None
-    base_req = jd.required_skills
+    base_req = tuple(
+        dict.fromkeys(canonicalize_skill(s) for s in jd.required_skills if s.strip())
+    )
     base_sen = jd.seniority_levels
     base_min_y = jd.min_years_experience
     base_max_y = jd.max_years_experience
@@ -188,7 +152,10 @@ def _build_filter_ladder(jd: ParsedJobDescription) -> list[tuple[str, RetrievalF
             tuple(f for f in ("location" if loc_term else "", "seniority_levels" if base_sen else "", "years_experience") if f),
         )
     if len(base_req) > 1 or base_req:
-        all_any = tuple(dict.fromkeys([*base_req, *jd.nice_to_have_skills]))
+        base_nice = tuple(
+            dict.fromkeys(canonicalize_skill(s) for s in jd.nice_to_have_skills if s.strip())
+        )
+        all_any = tuple(dict.fromkeys([*base_req, *base_nice]))
         add(
             "relaxed_skills_any",
             RetrievalFilters(any_skills=all_any),
@@ -245,7 +212,7 @@ class JobMatcher:
         self,
         jd: ParsedJobDescription,
         *,
-        top_k: int = 5,
+        top_k: int = 10,
         min_candidates: int = 1,
         allow_relaxation: bool = True,
     ) -> MatchResult:

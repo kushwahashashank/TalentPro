@@ -1,0 +1,45 @@
+"""Shared runtime services and FastAPI dependencies."""
+
+from __future__ import annotations
+
+import logging
+import threading
+from dataclasses import dataclass, field
+from typing import Any
+
+from fastapi import Request
+
+from talent_pro.config import PipelineSettings
+from talent_pro.embeddings import QwenEmbeddings, SparseEmbedder
+from talent_pro.llm.factory import create_llm_client
+from talent_pro.retrieval.hybrid_search import HybridResumeRetriever
+from talent_pro.vectorstore import ZillizResumeRepository
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass
+class AppServices:
+    settings: PipelineSettings
+    repository: ZillizResumeRepository
+    dense_embedder: QwenEmbeddings
+    sparse_embedder: SparseEmbedder
+    retriever: HybridResumeRetriever
+    embed_lock: threading.Lock = field(default_factory=threading.Lock)
+
+
+def get_services(request: Request) -> AppServices:
+    return request.app.state.services  # type: ignore[no-any-return]
+
+
+def resolve_llm_client(provider: str, warnings: list[str]) -> Any:
+    """Create the requested LLM client, or return None with a warning if unavailable."""
+    if provider == "heuristic":
+        return None
+    try:
+        # Verify kwarg name against create_llm_client signature from Step 0.
+        return create_llm_client(provider=provider)
+    except Exception as exc:
+        logger.warning("Could not initialize LLM provider %r: %s", provider, exc)
+        warnings.append(f"LLM provider '{provider}' unavailable ({type(exc).__name__}); using heuristic fallback.")
+        return None

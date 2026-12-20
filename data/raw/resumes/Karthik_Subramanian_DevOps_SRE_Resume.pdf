@@ -1,0 +1,70 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 1961 >>
+stream
+BT
+/F2 13 Tf
+50 755 Td
+/F2 14 Tf (Karthik Subramanian) Tj
+0 -14 Td /F1 10 Tf (Principal DevOps & Site Reliability Engineer | Chennai, Tamil Nadu, India) Tj
+0 -14 Td /F1 10 Tf (Email: karthik.subramanian.sre@gmail.com | Phone: +91-9877890107) Tj
+0 -14 Td /F1 10 Tf (LinkedIn: https://linkedin.com/in/karthik-subramanian-sre | GitHub:) Tj
+0 -14 Td /F1 10 Tf (https://github.com/karthik-sre) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (SUMMARY) Tj
+0 -14 Td /F1 10 Tf (Site Reliability Engineer with 8 years of experience automating multi-cloud infrastructure) Tj
+0 -14 Td /F1 10 Tf (across AWS and GCP using Terraform, Ansible, Kubernetes, Prometheus, and Grafana.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (TECHNICAL SKILLS) Tj
+0 -14 Td /F1 10 Tf (Cloud & IaC: AWS, GCP, Terraform, Ansible, Linux, Docker, Kubernetes, Helm, ArgoCD) Tj
+0 -14 Td /F1 10 Tf (CI/CD & Observability: GitHub Actions, GitLab CI, Jenkins, Prometheus, Grafana, Datadog,) Tj
+0 -14 Td /F1 10 Tf (Nginx, Bash) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (EXPERIENCE) Tj
+0 -14 Td /F1 10 Tf (CloudScale Ops, Chennai \(Principal SRE | Mar 2022 - Present\)) Tj
+0 -14 Td /F1 10 Tf (- Managed 15+ production EKS clusters using Terraform, Helm, and ArgoCD GitOps pipelines.) Tj
+0 -14 Td /F1 10 Tf (- Built SLO alerting dashboards in Prometheus, Grafana, and Datadog reducing MTTR by 42%.) Tj
+0 -14 Td /F1 10 Tf (Velocity Hosting, Bengaluru \(DevOps Engineer | Jun 2017 - Feb 2022\)) Tj
+0 -14 Td /F1 10 Tf (- Automated server configuration across 400+ Ubuntu nodes with Ansible and Bash scripting.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (PROJECTS) Tj
+0 -14 Td /F1 10 Tf (ZeroDowntimeGitOps: Reusable Terraform + ArgoCD starter blueprint for AWS EKS.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (EDUCATION) Tj
+0 -14 Td /F1 10 Tf (B.E. in Electronics & Communication, Anna University \(2017\)) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (CERTIFICATIONS) Tj
+0 -14 Td /F1 10 Tf (AWS Certified DevOps Engineer - Professional) Tj
+0 -14 Td /F1 10 Tf (CKA) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000000260 00000 n 
+0000002273 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2409
+%%EOF

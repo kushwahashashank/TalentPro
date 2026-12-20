@@ -1,0 +1,68 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 1843 >>
+stream
+BT
+/F2 13 Tf
+50 755 Td
+/F2 14 Tf (Kavya Reddy) Tj
+0 -14 Td /F1 10 Tf (Senior Business Intelligence & Data Analyst | Hyderabad, Telangana, India) Tj
+0 -14 Td /F1 10 Tf (Email: kavya.reddy.bi@gmail.com | Phone: +91-9854567814) Tj
+0 -14 Td /F1 10 Tf (LinkedIn: https://linkedin.com/in/kavya-reddy-bi | GitHub: https://github.com/kavyareddy-) Tj
+0 -14 Td /F1 10 Tf (analytics) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (SUMMARY) Tj
+0 -14 Td /F1 10 Tf (Data Analyst with 4 years of experience transforming product and revenue metrics into) Tj
+0 -14 Td /F1 10 Tf (executive dashboards using SQL, Power BI, Tableau, Python, and Microsoft Excel.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (TECHNICAL SKILLS) Tj
+0 -14 Td /F1 10 Tf (BI & Analytics: Power BI, Tableau, Looker, Microsoft Excel, SQL, Data Warehousing) Tj
+0 -14 Td /F1 10 Tf (Programming & DB: Python, pandas, NumPy, PostgreSQL, BigQuery, Snowflake, dbt) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (EXPERIENCE) Tj
+0 -14 Td /F1 10 Tf (QuickBasket Retail, Hyderabad \(Senior Data Analyst | Mar 2023 - Present\)) Tj
+0 -14 Td /F1 10 Tf (- Built executive Power BI and Tableau dashboards tracking retention, GMV, and cohort LTV.) Tj
+0 -14 Td /F1 10 Tf (- Automated weekly funnel reporting pipelines using SQL, BigQuery, and Python pandas.) Tj
+0 -14 Td /F1 10 Tf (InsightGrid, Bengaluru \(Data Analyst | Aug 2021 - Feb 2023\)) Tj
+0 -14 Td /F1 10 Tf (- Designed self-serve Looker models and dbt transformations on Snowflake.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (PROJECTS) Tj
+0 -14 Td /F1 10 Tf (CohortPulse: Automated SaaS cohort & ARR retention dashboard in Power BI.) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (EDUCATION) Tj
+0 -14 Td /F1 10 Tf (B.Tech in Industrial Engineering, NIT Warangal \(2021\)) Tj
+0 -14 Td
+0 -14 Td /F2 10.5 Tf (CERTIFICATIONS) Tj
+0 -14 Td /F1 10 Tf (Microsoft Certified: Power BI Data Analyst Associate) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000000260 00000 n 
+0000002155 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2291
+%%EOF
