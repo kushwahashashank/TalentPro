@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from talent_pro.config import get_pipeline_settings
-from talent_pro.embeddings import QwenEmbeddings, SparseEmbedder
+from talent_pro.embeddings import SparseEmbedder, create_dense_embedder
 from talent_pro.ingestion.pipeline import IngestionResult, ResumeIngestionPipeline
 from talent_pro.vectorstore import ZillizResumeRepository, create_zilliz_client, ensure_collection
 
@@ -75,6 +75,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dry-run", action="store_true", help="Parse, extract, and chunk to JSON; skip Zilliz & Qwen3.")
     parser.add_argument("--heuristic-only", action="store_true", help="Skip LLM clients and use heuristic extraction.")
     parser.add_argument("--no-hybrid", action="store_true", help="Index dense vectors only (skip sparse vectors).")
+    parser.add_argument(
+        "--delay",
+        type=float,
+        default=0.0,
+        help="Optional pause in seconds between processed files to avoid LLM rate limits (e.g. 3.0).",
+    )
     return parser.parse_args()
 
 
@@ -84,11 +90,7 @@ def main() -> int:
     settings = get_pipeline_settings()
     enable_hybrid = settings.embeddings.enable_hybrid and not args.no_hybrid
 
-    dense_embedder = QwenEmbeddings(
-        model_name=settings.embeddings.dense_model,
-        dimension=settings.embeddings.dense_dimension,
-        batch_size=settings.embeddings.batch_size,
-    )
+    dense_embedder = None
     sparse_embedder = SparseEmbedder()
     llm_chain = _build_llm_chain(heuristic_only=args.heuristic_only)
 
@@ -96,6 +98,12 @@ def main() -> int:
     repository: ZillizResumeRepository | None = None
     try:
         if not args.dry_run:
+            dense_embedder = create_dense_embedder(
+                provider=settings.embeddings.provider,
+                model_name=settings.embeddings.dense_model,
+                dimension=settings.embeddings.dense_dimension,
+                batch_size=settings.embeddings.batch_size,
+            )
             client = create_zilliz_client(settings.zilliz)
             ensure_collection(
                 client,
@@ -121,7 +129,11 @@ def main() -> int:
             results = [pipeline.ingest_file(args.file, force=args.force, dry_run=args.dry_run, output_dir=args.output_dir)]
         else:
             results = pipeline.ingest_directory(
-                args.input_dir, force=args.force, dry_run=args.dry_run, output_dir=args.output_dir
+                args.input_dir,
+                force=args.force,
+                dry_run=args.dry_run,
+                output_dir=args.output_dir,
+                delay_seconds=args.delay,
             )
 
         _print_summary(results)

@@ -4,12 +4,13 @@ import inspect
 import json
 import logging
 import re
+import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
 from talent_pro.config import PipelineSettings, get_pipeline_settings
-from talent_pro.embeddings import QwenEmbeddings, SparseEmbedder
+from talent_pro.embeddings import DenseEmbedderProtocol, SparseEmbedder, create_dense_embedder
 from talent_pro.ingestion.chunker import ChunkingConfig, chunk_resume
 from talent_pro.ingestion.cleaner import clean_text
 from talent_pro.ingestion.loaders import load_resume
@@ -162,18 +163,14 @@ class ResumeIngestionPipeline:
         *,
         settings: PipelineSettings | None = None,
         repository: ZillizResumeRepository | None = None,
-        dense_embedder: QwenEmbeddings | None = None,
+        dense_embedder: DenseEmbedderProtocol | None = None,
         sparse_embedder: SparseEmbedder | None = None,
         llm_client: Any = None,
         chunking_config: ChunkingConfig | None = None,
     ) -> None:
         self._settings = settings or get_pipeline_settings()
         self._repository = repository
-        self._dense = dense_embedder or QwenEmbeddings(
-            model_name=self._settings.embeddings.dense_model,
-            dimension=self._settings.embeddings.dense_dimension,
-            batch_size=self._settings.embeddings.batch_size,
-        )
+        self._dense = dense_embedder
         self._sparse = sparse_embedder or SparseEmbedder()
         self._llm_client = llm_client
         self._chunking_config = chunking_config or _build_chunking_config(self._settings.chunking)
@@ -361,6 +358,13 @@ class ResumeIngestionPipeline:
                 )
 
             assert self._repository is not None
+            if self._dense is None:
+                self._dense = create_dense_embedder(
+                    provider=self._settings.embeddings.provider,
+                    model_name=self._settings.embeddings.dense_model,
+                    dimension=self._settings.embeddings.dense_dimension,
+                    batch_size=self._settings.embeddings.batch_size,
+                )
             texts_to_embed = [r.embedding_text for r in records]
             dense_vecs = self._dense.embed_documents(texts_to_embed)
             sparse_vecs = self._sparse.embed_documents(texts_to_embed) if self._repository.enable_hybrid else None
@@ -398,6 +402,7 @@ class ResumeIngestionPipeline:
         force: bool = False,
         dry_run: bool = False,
         output_dir: Path | None = None,
+        delay_seconds: float = 0.0,
     ) -> list[IngestionResult]:
         directory = input_dir or self._settings.ingestion.raw_resumes_dir
         if not directory.exists():
@@ -408,7 +413,11 @@ class ResumeIngestionPipeline:
             for p in directory.iterdir()
             if p.is_file() and not p.name.startswith(".") and p.suffix.lower() in SUPPORTED_EXTENSIONS
         )
-        results = [self.ingest_file(p, force=force, dry_run=dry_run, output_dir=output_dir) for p in files]
+        results: list[IngestionResult] = []
+        for idx, p in enumerate(files):
+            if idx > 0 and delay_seconds > 0 and results[-1].status != "skipped":
+                time.sleep(delay_seconds)
+            results.append(self.ingest_file(p, force=force, dry_run=dry_run, output_dir=output_dir))
 
         if dry_run:
             target_dir = output_dir or self._settings.ingestion.processed_dir

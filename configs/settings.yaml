@@ -1,7 +1,8 @@
 embeddings:
-  dense_model: "Qwen/Qwen3-Embedding-0.6B"
+  provider: "gemini"
+  dense_model: "gemini-embedding-001"
   dense_dimension: 1024
-  batch_size: 16
+  batch_size: 32
   enable_hybrid: true
 
 zilliz:

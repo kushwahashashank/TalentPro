@@ -20,8 +20,12 @@ dependencies = [
     "python-dotenv>=1.2.4",
     "python-multipart>=0.0.32",
     "pyyaml>=6.0.5",
-    "sentence-transformers>=6.3.0",
     "uvicorn>=0.54.0",
+]
+
+[project.optional-dependencies]
+local = [
+    "sentence-transformers>=6.3.0",
 ]
 
 [tool.setuptools.packages.find]

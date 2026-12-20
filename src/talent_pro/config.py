@@ -15,9 +15,10 @@ DEFAULT_SETTINGS_PATH = PROJECT_ROOT / "configs" / "settings.yaml"
 
 @dataclass(frozen=True)
 class EmbeddingsSettings:
-    dense_model: str = "Qwen/Qwen3-Embedding-0.6B"
+    provider: Literal["local", "gemini"] = "gemini"
+    dense_model: str = "gemini-embedding-001"
     dense_dimension: int = 1024
-    batch_size: int = 16
+    batch_size: int = 32
     enable_hybrid: bool = True
 
 
@@ -67,10 +68,32 @@ def get_pipeline_settings(settings_path: Path = DEFAULT_SETTINGS_PATH) -> Pipeli
     zil_raw = data.get("zilliz", {})
     ing_raw = data.get("ingestion", {})
 
+    env_model = os.getenv("DENSE_EMBEDDING_MODEL")
+    raw_provider = (
+        os.getenv("EMBEDDING_PROVIDER")
+        or ("gemini" if env_model and "gemini" in env_model.lower() else None)
+        or emb_raw.get("provider", "gemini")
+    ).strip().lower()
+    if raw_provider not in ("local", "gemini"):
+        raise ValueError(f"Invalid embeddings.provider: {raw_provider!r}")
+
+    default_model = "gemini-embedding-001" if raw_provider == "gemini" else "Qwen/Qwen3-Embedding-0.6B"
+    yaml_model = emb_raw.get("dense_model")
+    if env_model:
+        resolved_model = env_model
+    elif yaml_model and (
+        (raw_provider == "gemini" and "gemini" in str(yaml_model).lower())
+        or (raw_provider == "local" and "gemini" not in str(yaml_model).lower())
+    ):
+        resolved_model = str(yaml_model)
+    else:
+        resolved_model = default_model
+
     embeddings = EmbeddingsSettings(
-        dense_model=os.getenv("DENSE_EMBEDDING_MODEL") or emb_raw.get("dense_model", "Qwen/Qwen3-Embedding-0.6B"),
+        provider=raw_provider,  # type: ignore[arg-type]
+        dense_model=resolved_model,
         dense_dimension=int(os.getenv("DENSE_EMBEDDING_DIM") or emb_raw.get("dense_dimension", 1024)),
-        batch_size=int(emb_raw.get("batch_size", 16)),
+        batch_size=int(emb_raw.get("batch_size", 32 if raw_provider == "gemini" else 16)),
         enable_hybrid=bool(emb_raw.get("enable_hybrid", True)),
     )
 

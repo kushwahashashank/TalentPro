@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from talent_pro.api.deps import AppServices
 from talent_pro.api.routes import candidates, health, ingest, match
 from talent_pro.config import get_pipeline_settings
-from talent_pro.embeddings import QwenEmbeddings, SparseEmbedder
+from talent_pro.embeddings import SparseEmbedder, create_dense_embedder
 from talent_pro.retrieval.hybrid_search import HybridResumeRetriever
 from talent_pro.vectorstore import ZillizResumeRepository, create_zilliz_client
 
@@ -29,8 +29,13 @@ def _parse_cors_origins() -> list[str]:
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_pipeline_settings()
-    logger.info("Loading dense embedder (%s)...", settings.embeddings.dense_model)
-    dense_embedder = QwenEmbeddings(
+    logger.info(
+        "Initializing dense embedder (provider=%s, model=%s)...",
+        settings.embeddings.provider,
+        settings.embeddings.dense_model,
+    )
+    dense_embedder = create_dense_embedder(
+        provider=settings.embeddings.provider,
         model_name=settings.embeddings.dense_model,
         dimension=settings.embeddings.dense_dimension,
         batch_size=settings.embeddings.batch_size,

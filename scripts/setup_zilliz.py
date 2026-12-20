@@ -5,7 +5,7 @@ import logging
 import sys
 
 from talent_pro.config import get_pipeline_settings
-from talent_pro.embeddings import QwenEmbeddings
+from talent_pro.embeddings import create_dense_embedder
 from talent_pro.vectorstore import create_zilliz_client, ensure_collection, verify_collection
 
 
@@ -30,8 +30,8 @@ def main() -> int:
     collection_name = args.collection or settings.zilliz.collection_name
     enable_hybrid = settings.embeddings.enable_hybrid and not args.no_hybrid
 
-    # Does not load PyTorch weights for known Qwen3 models.
-    dense_embedder = QwenEmbeddings(
+    dense_embedder = create_dense_embedder(
+        provider=settings.embeddings.provider,
         model_name=settings.embeddings.dense_model,
         dimension=settings.embeddings.dense_dimension,
         batch_size=settings.embeddings.batch_size,

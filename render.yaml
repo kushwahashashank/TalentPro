@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: talent-pro-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: EMBEDDING_PROVIDER
+        value: gemini
+      - key: DENSE_EMBEDDING_MODEL
+        value: gemini-embedding-001
+      - key: DENSE_EMBEDDING_DIM
+        value: "1024"
+      - key: ZILLIZ_COLLECTION_NAME
+        value: talent_pro_resumes
+      - key: LLM_PROVIDER
+        value: groq
+      - key: ZILLIZ_URI
+        sync: false
+      - key: ZILLIZ_TOKEN
+        sync: false
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        value: http://localhost:3000

@@ -3903,9 +3903,13 @@ dependencies = [
     { name = "python-multipart", version = "0.0.32", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "python-multipart", version = "0.0.37", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "pyyaml" },
-    { name = "sentence-transformers" },
     { name = "uvicorn", version = "0.54.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "uvicorn", version = "0.58.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+]
+
+[package.optional-dependencies]
+local = [
+    { name = "sentence-transformers" },
 ]
 
 [package.metadata]
@@ -3923,9 +3927,10 @@ requires-dist = [
     { name = "python-dotenv", specifier = ">=1.2.4" },
     { name = "python-multipart", specifier = ">=0.0.32" },
     { name = "pyyaml", specifier = ">=6.0.5" },
-    { name = "sentence-transformers", specifier = ">=6.3.0" },
+    { name = "sentence-transformers", marker = "extra == 'local'", specifier = ">=6.3.0" },
     { name = "uvicorn", specifier = ">=0.54.0" },
 ]
+provides-extras = ["local"]
 
 [[package]]
 name = "tenacity"

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from talent_pro.config import PipelineSettings, get_pipeline_settings
-from talent_pro.embeddings import QwenEmbeddings, SparseEmbedder
+from talent_pro.embeddings import DenseEmbedderProtocol, SparseEmbedder, create_dense_embedder
 from talent_pro.retrieval.aggregator import (
     AggregationConfig,
     CandidateMatch,
@@ -32,7 +32,7 @@ class HybridResumeRetriever:
         *,
         settings: PipelineSettings | None = None,
         repository: ZillizResumeRepository | None = None,
-        dense_embedder: QwenEmbeddings | None = None,
+        dense_embedder: DenseEmbedderProtocol | None = None,
         sparse_embedder: SparseEmbedder | None = None,
         aggregation_config: AggregationConfig | None = None,
         chunk_oversample: int = 6,
@@ -56,7 +56,8 @@ class HybridResumeRetriever:
         else:
             self._repository = repository
 
-        self._dense = dense_embedder or QwenEmbeddings(
+        self._dense = dense_embedder or create_dense_embedder(
+            provider=self._settings.embeddings.provider,
             model_name=self._settings.embeddings.dense_model,
             dimension=self._settings.embeddings.dense_dimension,
             batch_size=self._settings.embeddings.batch_size,

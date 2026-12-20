@@ -6,7 +6,7 @@
 
 ## Key Features
 
-- **Hybrid Retrieval (Dense + Sparse + RRF):** Combines `Qwen/Qwen3-Embedding-0.6B` (1024-dim cosine similarity) with a technical lexical sparse encoder (`SparseEmbedder`) fused via Reciprocal Rank Fusion (`RRFRanker`).
+- **Hybrid Retrieval (Dense + Sparse + RRF):** Combines dense embeddings (`gemini-embedding-001` 1024-dim API by default, or local `Qwen/Qwen3-Embedding-0.6B`) with a technical lexical sparse encoder (`SparseEmbedder`) fused via Reciprocal Rank Fusion (`RRFRanker`).
 - **Unified Skill & Synonym Dictionary ([skills.py](src/talent_pro/skills.py)):** Normalizes 255 canonical skills and 680+ aliases across ingestion, JD parsing, Milvus filters, and sparse query expansion (e.g., `React JS` / `ReactJS` / `React.js` → `React`, `k8s` → `Kubernetes`, `Postgres` → `PostgreSQL`, `Golang` → `Go`).
 - **Section-Aware Resume Chunking:** Splits resumes into logical sections (`summary`, `skills`, `experience`, `projects`, `education`, `certifications`, etc.) with deterministic chunk IDs and identity deduplication.
 - **Progressive Filter Relaxation Ladder:** Starts with strict filtering (`required_skills`, `seniority_level`, `years_experience`, `location`) and progressively relaxes constraints when too few candidates match.
@@ -65,7 +65,7 @@ talent-pro/
 | `fastapi`, `uvicorn`, `python-multipart` | REST API server and file upload handling |
 | `pydantic` | Request/response schemas and extracted metadata validation |
 | `pymilvus` | Zilliz Cloud / Milvus vector store client and hybrid RRF search |
-| `sentence-transformers` | Local dense embeddings (`Qwen/Qwen3-Embedding-0.6B`) |
+| `sentence-transformers` *(optional `[local]`)* | Local dense embeddings (`Qwen/Qwen3-Embedding-0.6B`) when `EMBEDDING_PROVIDER=local` |
 | `pypdf`, `python-docx` | Resume parsing for `.pdf` and `.docx` files |
 | `groq`, `google-genai`, `ollama`, `httpx` | LLM adapters for extraction, JD parsing, scope checks, and ranking |
 | `pyyaml`, `python-dotenv` | Configuration loading (`configs/settings.yaml` & `.env`) |
@@ -98,6 +98,8 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install --upgrade pip
 pip install -e .
+# Optional: if using local Qwen3 embeddings (EMBEDDING_PROVIDER=local)
+# pip install -e ".[local]"
 ```
 
 ### 2. Configure Environment Variables (`.env`)
@@ -110,6 +112,15 @@ ZILLIZ_URI=https://your-cluster-endpoint.serverless.aws-region.cloud.zilliz.com
 ZILLIZ_TOKEN=your_zilliz_api_token
 ZILLIZ_COLLECTION_NAME=talent_pro_resumes
 
+# Required: Dense Embeddings ("gemini" default | "local" for Qwen3-Embedding-0.6B)
+EMBEDDING_PROVIDER=gemini
+DENSE_EMBEDDING_MODEL=gemini-embedding-001
+DENSE_EMBEDDING_DIM=1024
+
+# Google Gemini (required for EMBEDDING_PROVIDER=gemini and/or LLM_PROVIDER=gemini)
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-3.8-flash
+
 # Optional: Default LLM provider ("groq" | "gemini" | "ollama")
 LLM_PROVIDER=groq
 
@@ -117,24 +128,16 @@ LLM_PROVIDER=groq
 GROQ_API_KEY=your_groq_api_key
 GROQ_MODEL=openai/gpt-oss-120b
 
-# Google Gemini (if using provider=gemini)
-GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=gemini-3.8-flash
-
 # Local Ollama (if using provider=ollama)
 OLLAMA_BASE_URL=http://localhost:11434
 OLLAMA_MODEL=qwen3:4b
-
-# Optional: Embedding overrides (defaults match configs/settings.yaml)
-# DENSE_EMBEDDING_MODEL=Qwen/Qwen3-Embedding-0.6B
-# DENSE_EMBEDDING_DIM=1024
 
 # Optional: Allowed frontend origins for CORS
 # CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
 ```
 
 > [!NOTE]
-> The first time you run ingestion, matching, or the API, `sentence-transformers` downloads `Qwen/Qwen3-Embedding-0.6B` from Hugging Face Hub.
+> `EMBEDDING_PROVIDER=gemini` uses Google's `gemini-embedding-001` API at 1024 dimensions with zero local PyTorch RAM overhead. If you switch `EMBEDDING_PROVIDER=local` (`Qwen/Qwen3-Embedding-0.6B`), install the `local` extra (`pip install -e ".[local]"`) and re-ingest resumes (`python scripts/ingest_resumes.py --force`) so stored vectors match the active embedding model.
 
 ### 3. Initialize Zilliz Cloud Collection
 

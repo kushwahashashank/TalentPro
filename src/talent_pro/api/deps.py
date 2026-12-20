@@ -10,7 +10,7 @@ from typing import Any
 from fastapi import Request
 
 from talent_pro.config import PipelineSettings
-from talent_pro.embeddings import QwenEmbeddings, SparseEmbedder
+from talent_pro.embeddings import DenseEmbedderProtocol, SparseEmbedder
 from talent_pro.llm.factory import create_llm_client
 from talent_pro.retrieval.hybrid_search import HybridResumeRetriever
 from talent_pro.vectorstore import ZillizResumeRepository
@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 class AppServices:
     settings: PipelineSettings
     repository: ZillizResumeRepository
-    dense_embedder: QwenEmbeddings
+    dense_embedder: DenseEmbedderProtocol
     sparse_embedder: SparseEmbedder
     retriever: HybridResumeRetriever
     embed_lock: threading.Lock = field(default_factory=threading.Lock)
