@@ -12,6 +12,7 @@ export const API_BASE_URL = (
 ).replace(/\/+$/, "");
 
 export const DEMO_READONLY = process.env.NEXT_PUBLIC_DEMO_READONLY === "true";
+export const DISABLE_UPLOAD = process.env.NEXT_PUBLIC_DISABLE_UPLOAD === "true";
 
 async function parseError(res: Response): Promise<string> {
   try {

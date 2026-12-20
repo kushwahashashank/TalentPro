@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import {
   DEMO_READONLY,
+  DISABLE_UPLOAD,
   deleteCandidate,
   ingestResume,
   listCandidates,
@@ -130,14 +131,17 @@ export function CandidatePool({ onPoolChanged }: CandidatePoolProps) {
 
   return (
     <div className="space-y-6">
-      {DEMO_READONLY ? (
+      {DEMO_READONLY && (
         <div className="flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-2.5 text-xs text-zinc-300">
           <Lock className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
           <span>
-            Public demo is read-only — upload and delete actions are disabled.
+            Public demo mode — delete actions are disabled; resume uploads are
+            enabled.
           </span>
         </div>
-      ) : (
+      )}
+
+      {!DISABLE_UPLOAD && (
         <section className="rounded-lg border border-zinc-800 bg-zinc-900 p-5">
           <div className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
             Upload &amp; Ingest Resume (.pdf, .docx, .md, .txt)
