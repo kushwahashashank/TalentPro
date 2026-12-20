@@ -9,7 +9,7 @@ from groq import Groq
 from talent_pro.llm.base import LLMClientError, clean_env_value
 
 DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
-DEFAULT_JSON_MAX_COMPLETION_TOKENS = 2048
+DEFAULT_JSON_MAX_COMPLETION_TOKENS = 4096
 DEFAULT_REASONING_EFFORT = "low"
 
 
@@ -106,7 +106,7 @@ class GroqClient:
                     # Give the retry slightly more completion headroom if it truncated.
                     if json_mode:
                         request_kwargs["max_completion_tokens"] = min(
-                            max(self._max_completion_tokens * 2, 3072), 4096
+                            max(self._max_completion_tokens * 2, 4096), 6144
                         )
                     continue
                 raise

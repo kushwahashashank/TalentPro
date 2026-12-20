@@ -327,7 +327,7 @@ class CandidateExplainer:
                 cand_id = str(entry.get("candidate_id") or "").strip()
                 if cand_id not in by_id or cand_id in seen_ids:
                     if cand_id and cand_id not in by_id:
-                        warnings.append(f"dropped unknown candidate_id={cand_id!r}")
+                        logger.debug("Dropped unknown candidate_id=%r from LLM explanation output.", cand_id)
                     continue
                 seen_ids.add(cand_id)
                 rec = by_id[cand_id]
@@ -410,7 +410,11 @@ class CandidateExplainer:
 
         for cand_id, rec in by_id.items():
             if cand_id not in seen_ids:
-                warnings.append(f"backfilled missing candidate_id={cand_id[:8]}")
+                logger.info(
+                    "Backfilled heuristic evaluation for candidate_id=%s (%s) omitted by LLM.",
+                    cand_id[:8],
+                    rec.candidate.candidate_name or rec.candidate.source_file or "unknown",
+                )
                 evaluations.append(_heuristic_evaluation(rec, jd_min_y))
 
         evaluations.sort(
