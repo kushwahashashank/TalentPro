@@ -17,10 +17,10 @@ import {
   DISABLE_UPLOAD,
   deleteCandidate,
   getCandidateResumeLink,
-  getCandidateResumeViewUrl,
   ingestResume,
   listCandidates,
 } from "@/lib/api";
+import { ResumePreviewModal } from "./ResumePreviewModal";
 import type {
   CandidatesListResponse,
   IngestResult,
@@ -46,6 +46,11 @@ export function CandidatePool({ onPoolChanged }: CandidatePoolProps) {
   const [uploading, setUploading] = useState<boolean>(false);
   const [ingestOutcome, setIngestOutcome] = useState<IngestResult | null>(null);
   const [uploadNotice, setUploadNotice] = useState<string | null>(null);
+  const [previewTarget, setPreviewTarget] = useState<{
+    candidateId: string;
+    candidateName: string;
+    sourceFile: string | null;
+  } | null>(null);
 
   const fetchCandidates = useCallback(async (): Promise<{
     data: CandidatesListResponse | null;
@@ -371,39 +376,42 @@ export function CandidatePool({ onPoolChanged }: CandidatePoolProps) {
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="inline-flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPreviewTarget({
+                              candidateId: cand.candidate_id,
+                              candidateName: name,
+                              sourceFile: cand.source_file,
+                            })
+                          }
+                          className="inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 font-mono text-[11px] text-zinc-200 transition-colors hover:border-zinc-400 hover:text-white"
+                          aria-label={`View resume for ${name}`}
+                        >
+                          <FileText className="h-3 w-3" />
+                          View
+                        </button>
                         {cand.has_resume_file && (
-                          <>
-                            <a
-                              href={getCandidateResumeViewUrl(cand.candidate_id)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 font-mono text-[11px] text-zinc-200 transition-colors hover:border-zinc-400 hover:text-white"
-                              aria-label={`View resume for ${name}`}
-                            >
-                              <FileText className="h-3 w-3" />
-                              View
-                            </a>
-                            <button
-                              type="button"
-                              disabled={DEMO_READONLY}
-                              onClick={() =>
-                                void handleDownloadResume(
-                                  cand.candidate_id,
-                                  cand.source_file,
-                                )
-                              }
-                              title={
-                                DEMO_READONLY
-                                  ? "Resume download is disabled in public demo"
-                                  : `Download ${cand.source_file || "resume"}`
-                              }
-                              className="inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 font-mono text-[11px] text-zinc-200 transition-colors hover:border-zinc-400 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-zinc-700 disabled:hover:text-zinc-200"
-                              aria-label={`Download resume for ${name}`}
-                            >
-                              <Download className="h-3 w-3" />
-                              Download
-                            </button>
-                          </>
+                          <button
+                            type="button"
+                            disabled={DEMO_READONLY}
+                            onClick={() =>
+                              void handleDownloadResume(
+                                cand.candidate_id,
+                                cand.source_file,
+                              )
+                            }
+                            title={
+                              DEMO_READONLY
+                                ? "Resume download is disabled in public demo"
+                                : `Download ${cand.source_file || "resume"}`
+                            }
+                            className="inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 font-mono text-[11px] text-zinc-200 transition-colors hover:border-zinc-400 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-zinc-700 disabled:hover:text-zinc-200"
+                            aria-label={`Download resume for ${name}`}
+                          >
+                            <Download className="h-3 w-3" />
+                            Download
+                          </button>
                         )}
                         {!DEMO_READONLY && (
                           <button
@@ -434,6 +442,13 @@ export function CandidatePool({ onPoolChanged }: CandidatePoolProps) {
           </table>
         </div>
       </section>
+
+      <ResumePreviewModal
+        candidateId={previewTarget?.candidateId ?? null}
+        candidateName={previewTarget?.candidateName}
+        sourceFile={previewTarget?.sourceFile}
+        onClose={() => setPreviewTarget(null)}
+      />
     </div>
   );
 }

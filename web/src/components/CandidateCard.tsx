@@ -1,8 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { Check, Clock, FileText, MapPin, Plus, Quote, X } from "lucide-react";
-import { getCandidateResumeViewUrl } from "@/lib/api";
 import type { CandidateEvaluation, EvidenceCitation } from "@/lib/types";
+import { ResumePreviewModal } from "./ResumePreviewModal";
 
 const VERDICT_STYLES: Record<string, string> = {
   strong_fit: "border-emerald-500/40 bg-emerald-500/15 text-emerald-300",
@@ -27,12 +28,14 @@ export function CandidateCard({
   selectedChunkId,
   onSelectCitation,
 }: CandidateCardProps) {
+  const [previewOpen, setPreviewOpen] = useState(false);
   const displayName =
     ev.candidate_name || ev.source_file || ev.candidate_id.slice(0, 8);
   const verdictStyle =
     VERDICT_STYLES[ev.verdict] || "border-zinc-600 bg-zinc-800 text-zinc-200";
 
   return (
+    <>
     <article className="rounded-lg border border-zinc-800 bg-zinc-900 p-5 transition-colors hover:border-zinc-600">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
@@ -65,17 +68,14 @@ export function CandidateCard({
             <span className="font-mono text-[11px] text-zinc-400">
               {ev.explanation_source}
             </span>
-            {ev.has_resume_file && (
-              <a
-                href={getCandidateResumeViewUrl(ev.candidate_id)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-950 px-2 py-0.5 font-mono text-[11px] text-zinc-200 transition-colors hover:border-zinc-400 hover:text-white"
-              >
-                <FileText className="h-3 w-3" />
-                View Resume
-              </a>
-            )}
+            <button
+              type="button"
+              onClick={() => setPreviewOpen(true)}
+              className="inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-950 px-2 py-0.5 font-mono text-[11px] text-zinc-200 transition-colors hover:border-zinc-400 hover:text-white"
+            >
+              <FileText className="h-3 w-3" />
+              View Resume
+            </button>
           </div>
         </div>
 
@@ -206,5 +206,13 @@ export function CandidateCard({
         </div>
       )}
     </article>
+
+    <ResumePreviewModal
+      candidateId={previewOpen ? ev.candidate_id : null}
+      candidateName={displayName}
+      sourceFile={ev.source_file}
+      onClose={() => setPreviewOpen(false)}
+    />
+    </>
   );
 }

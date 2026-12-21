@@ -73,8 +73,20 @@ export function getCandidateResumeLink(
   );
 }
 
-export function getCandidateResumeViewUrl(candidateId: string): string {
-  return `${API_BASE_URL}/candidates/${encodeURIComponent(candidateId)}/resume?redirect=true`;
+export function getCandidateResumePreview(
+  candidateId: string,
+): Promise<import("./types").ResumePreviewResponse> {
+  return requestJson<import("./types").ResumePreviewResponse>(
+    `/candidates/${encodeURIComponent(candidateId)}/resume/preview`,
+  );
+}
+
+export function getCandidateResumeOriginalPreview(
+  candidateId: string,
+): Promise<import("./types").ResumeOriginalPreviewResponse> {
+  return requestJson<import("./types").ResumeOriginalPreviewResponse>(
+    `/candidates/${encodeURIComponent(candidateId)}/resume/original`,
+  );
 }
 
 export function ingestResume(

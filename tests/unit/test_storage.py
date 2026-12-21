@@ -203,3 +203,201 @@ def test_supabase_settings_parsing(monkeypatch: pytest.MonkeyPatch) -> None:
         assert cfg.supabase.storage_bucket == "resumes"
     finally:
         get_pipeline_settings.cache_clear()
+
+
+def test_candidate_resume_preview_and_chunk_fallback() -> None:
+    import threading
+    from types import SimpleNamespace
+
+    from fastapi.testclient import TestClient
+
+    from talent_pro.api.deps import get_services
+    from talent_pro.api.main import create_app
+
+    class _FakeRepo:
+        collection_name = "test_resumes"
+
+        def get_candidate_resume_fallback(self, candidate_id: str) -> dict | None:
+            if candidate_id == "cand-chunk":
+                return {
+                    "candidate_id": "cand-chunk",
+                    "candidate_name": "Chunk Candidate",
+                    "source_file": "chunk_candidate.txt",
+                    "text": "Summary\nBuilt distributed Python services.",
+                }
+            return None
+
+    class _FakeStore:
+        def download_resume_bytes(self, candidate_id: str):
+            if candidate_id != "cand-supa":
+                return None
+            rec = StoredResumeRecord(
+                candidate_id="cand-supa",
+                candidate_name="Supa Candidate",
+                source_file="supa_candidate.md",
+                storage_bucket="resumes",
+                storage_path="cand-supa/abc_supa_candidate.md",
+                mime_type="text/markdown",
+                size_bytes=56,
+                file_hash="abc",
+                content_hash="def",
+            )
+            content = b"# Supa Candidate\n\nSenior React and TypeScript Engineer."
+            return rec, content
+
+    app = create_app()
+    fake_services = SimpleNamespace(
+        settings=SimpleNamespace(
+            embeddings=SimpleNamespace(dense_model="gemini-embedding-001"),
+            supabase=SimpleNamespace(signed_url_ttl_seconds=3600),
+        ),
+        repository=_FakeRepo(),
+        retriever=SimpleNamespace(),
+        dense_embedder=None,
+        sparse_embedder=None,
+        resume_store=_FakeStore(),
+        embed_lock=threading.Lock(),
+    )
+    app.dependency_overrides[get_services] = lambda: fake_services
+    client = TestClient(app)
+
+    supa_res = client.get("/candidates/cand-supa/resume/preview")
+    assert supa_res.status_code == 200
+    supa_body = supa_res.json()
+    assert supa_body["source"] == "supabase"
+    assert supa_body["source_file"] == "supa_candidate.md"
+    assert "Senior React and TypeScript Engineer." in supa_body["text"]
+    assert "download_url" not in supa_body
+
+    chunk_res = client.get("/candidates/cand-chunk/resume/preview")
+    assert chunk_res.status_code == 200
+    chunk_body = chunk_res.json()
+    assert chunk_body["source"] == "vectorstore_chunks"
+    assert chunk_body["candidate_name"] == "Chunk Candidate"
+    assert "Built distributed Python services." in chunk_body["text"]
+    assert "download_url" not in chunk_body
+
+    missing_res = client.get("/candidates/missing/resume/preview")
+    assert missing_res.status_code == 404
+
+
+def test_candidate_resume_original_preview_formats() -> None:
+    import io
+    import threading
+    from types import SimpleNamespace
+
+    from docx import Document as DocxDocument
+    from fastapi.testclient import TestClient
+    from pypdf import PdfWriter
+
+    from talent_pro.api.deps import get_services
+    from talent_pro.api.main import create_app
+
+    pdf_buf = io.BytesIO()
+    writer = PdfWriter()
+    writer.add_blank_page(width=200, height=200)
+    writer.write(pdf_buf)
+    pdf_bytes = pdf_buf.getvalue()
+
+    docx_doc = DocxDocument()
+    docx_doc.add_heading("Ananya Verma", level=1)
+    p = docx_doc.add_paragraph()
+    r = p.add_run("Python & FastAPI Engineer")
+    r.bold = True
+    docx_doc.add_paragraph("Built async APIs", style="List Bullet")
+    docx_buf = io.BytesIO()
+    docx_doc.save(docx_buf)
+    docx_bytes = docx_buf.getvalue()
+
+    files = {
+        "cand-pdf": (
+            "resume.pdf",
+            "application/pdf",
+            pdf_bytes,
+        ),
+        "cand-docx": (
+            "resume.docx",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            docx_bytes,
+        ),
+        "cand-md": (
+            "resume.md",
+            "text/markdown",
+            b"# Aditya Kapoor\n\n- **Vue.js** & Nuxt.js\n",
+        ),
+        "cand-txt": (
+            "resume.txt",
+            "text/plain",
+            b"Neha Joshi\nFull-Stack Developer\n",
+        ),
+    }
+
+    class _FakeRepo:
+        collection_name = "test_resumes"
+
+    class _FakeStore:
+        def download_resume_bytes(self, candidate_id: str):
+            item = files.get(candidate_id)
+            if item is None:
+                return None
+            fname, mime, raw = item
+            rec = StoredResumeRecord(
+                candidate_id=candidate_id,
+                candidate_name=candidate_id,
+                source_file=fname,
+                storage_bucket="resumes",
+                storage_path=f"{candidate_id}/{fname}",
+                mime_type=mime,
+                size_bytes=len(raw),
+                file_hash="abc",
+                content_hash="def",
+            )
+            return rec, raw
+
+    app = create_app()
+    fake_services = SimpleNamespace(
+        settings=SimpleNamespace(
+            embeddings=SimpleNamespace(dense_model="gemini-embedding-001"),
+            supabase=SimpleNamespace(signed_url_ttl_seconds=3600),
+        ),
+        repository=_FakeRepo(),
+        retriever=SimpleNamespace(),
+        dense_embedder=None,
+        sparse_embedder=None,
+        resume_store=_FakeStore(),
+        embed_lock=threading.Lock(),
+    )
+    app.dependency_overrides[get_services] = lambda: fake_services
+    client = TestClient(app)
+
+    pdf_res = client.get("/candidates/cand-pdf/resume/original")
+    assert pdf_res.status_code == 200
+    pdf_body = pdf_res.json()
+    assert pdf_body["render_mode"] == "pdf_images"
+    assert pdf_body["page_count"] == 1
+    assert len(pdf_body["pages"]) == 1
+    assert pdf_body["pages"][0].startswith("data:image/png;base64,")
+    assert "download_url" not in pdf_body
+
+    docx_res = client.get("/candidates/cand-docx/resume/original")
+    assert docx_res.status_code == 200
+    docx_body = docx_res.json()
+    assert docx_body["render_mode"] == "html"
+    assert "<h1>Ananya Verma</h1>" in docx_body["html"]
+    assert "<strong>Python &amp; FastAPI Engineer</strong>" in docx_body["html"]
+    assert "<ul>" in docx_body["html"]
+
+    md_res = client.get("/candidates/cand-md/resume/original")
+    assert md_res.status_code == 200
+    md_body = md_res.json()
+    assert md_body["render_mode"] == "html"
+    assert "<h1>Aditya Kapoor</h1>" in md_body["html"]
+    assert "<strong>Vue.js</strong>" in md_body["html"]
+
+    txt_res = client.get("/candidates/cand-txt/resume/original")
+    assert txt_res.status_code == 200
+    txt_body = txt_res.json()
+    assert txt_body["render_mode"] == "text"
+    assert "Neha Joshi" in txt_body["text"]
+
+    assert client.get("/candidates/missing/resume/original").status_code == 404

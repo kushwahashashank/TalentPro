@@ -114,3 +114,26 @@ export interface ResumeDownloadResponse {
   download_url: string;
   expires_in: number;
 }
+
+export interface ResumePreviewResponse {
+  candidate_id: string;
+  candidate_name: string | null;
+  source_file: string | null;
+  mime_type: string | null;
+  size_bytes: number | null;
+  text: string;
+  source: "supabase" | "vectorstore_chunks" | string;
+}
+
+export interface ResumeOriginalPreviewResponse {
+  candidate_id: string;
+  source_file: string | null;
+  mime_type: string | null;
+  size_bytes: number | null;
+  render_mode: "pdf_images" | "html" | "text" | string;
+  pages: string[];
+  html: string | null;
+  text: string | null;
+  page_count: number;
+  truncated: boolean;
+}

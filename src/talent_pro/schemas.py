@@ -133,3 +133,26 @@ class ResumeDownloadResponse(BaseModel):
     mime_type: str | None = None
     download_url: str
     expires_in: int
+
+
+class ResumePreviewResponse(BaseModel):
+    candidate_id: str
+    candidate_name: str | None = None
+    source_file: str | None = None
+    mime_type: str | None = None
+    size_bytes: int | None = None
+    text: str
+    source: str = "supabase"
+
+
+class ResumeOriginalPreviewResponse(BaseModel):
+    candidate_id: str
+    source_file: str | None = None
+    mime_type: str | None = None
+    size_bytes: int | None = None
+    render_mode: Literal["pdf_images", "html", "text"]
+    pages: list[str] = Field(default_factory=list)
+    html: str | None = None
+    text: str | None = None
+    page_count: int = 1
+    truncated: bool = False

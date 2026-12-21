@@ -377,5 +377,43 @@ class ZillizResumeRepository:
         summaries.sort(key=lambda r: (r["candidate_name"] or r["source_file"] or r["candidate_id"]).lower())
         return summaries
 
+    def get_candidate_resume_fallback(self, candidate_id: str) -> dict[str, Any] | None:
+        """Reconstruct resume text from indexed chunks when original file storage is unavailable."""
+        rows = self._client.query(
+            collection_name=self._collection_name,
+            filter=f'candidate_id == "{_escape_expr_str(candidate_id)}"',
+            output_fields=[
+                "candidate_id",
+                "candidate_name",
+                "source_file",
+                "chunk_index",
+                "section_type",
+                "text",
+            ],
+            limit=200,
+        )
+        if not rows:
+            return None
+
+        ordered = sorted(rows, key=lambda r: int(r.get("chunk_index", 0) or 0))
+        parts: list[str] = []
+        seen: set[str] = set()
+        for row in ordered:
+            chunk_text = str(row.get("text") or "").strip()
+            if chunk_text and chunk_text not in seen:
+                seen.add(chunk_text)
+                parts.append(chunk_text)
+
+        if not parts:
+            return None
+
+        first = ordered[0]
+        return {
+            "candidate_id": str(first.get("candidate_id") or candidate_id),
+            "candidate_name": first.get("candidate_name") or None,
+            "source_file": first.get("source_file") or None,
+            "text": "\n\n".join(parts),
+        }
+
     def close(self) -> None:
         self._client.close()
