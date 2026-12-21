@@ -13,7 +13,7 @@ from talent_pro.schemas import IngestResultSchema, ProviderName
 
 router = APIRouter(tags=["ingestion"])
 
-MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB per file
+MAX_UPLOAD_BYTES = int(2.5 * 1024 * 1024)  # 2.5 MB per file
 
 
 @router.post("/ingest", response_model=IngestResultSchema)
@@ -39,7 +39,7 @@ def ingest_resume_upload(
     if not data:
         raise HTTPException(status_code=400, detail="Uploaded file is empty.")
     if len(data) > MAX_UPLOAD_BYTES:
-        raise HTTPException(status_code=413, detail="Uploaded file exceeds the 10 MB limit.")
+        raise HTTPException(status_code=413, detail="Uploaded file exceeds the 2.5 MB limit.")
 
     init_warnings: list[str] = []
     llm_client = resolve_llm_client(provider, init_warnings)
@@ -50,6 +50,7 @@ def ingest_resume_upload(
         dense_embedder=services.dense_embedder,
         sparse_embedder=services.sparse_embedder,
         llm_client=llm_client,
+        resume_store=services.resume_store,
     )
 
     with tempfile.TemporaryDirectory(prefix="talent_pro_upload_") as tmp_dir:
@@ -69,4 +70,5 @@ def ingest_resume_upload(
         warnings=[*init_warnings, *result.warnings],
         reason=result.reason,
         error=result.error,
+        resume_stored=result.resume_stored,
     )

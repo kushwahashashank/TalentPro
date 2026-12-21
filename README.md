@@ -222,7 +222,7 @@ npm run dev
 - `POST /match` — scope check, JD parsing, hybrid matching, and candidate ranking
 - `GET /candidates` — list deduplicated indexed candidates and chunk counts
 - `DELETE /candidates/{candidate_id}` — remove a candidate from Zilliz
-- `POST /ingest` — upload and index a single resume (`.pdf`, `.docx`, `.md`, `.txt`, max 10 MB)
+- `POST /ingest` — upload and index a single resume (`.pdf`, `.docx`, `.md`, `.txt`, max 2.5 MB)
 
 ---
 

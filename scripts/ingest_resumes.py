@@ -9,7 +9,11 @@ from typing import Any
 
 from talent_pro.config import get_pipeline_settings
 from talent_pro.embeddings import SparseEmbedder, create_dense_embedder
+from talent_pro.ingestion.cleaner import clean_text
+from talent_pro.ingestion.loaders import SUPPORTED_EXTENSIONS, load_resume
 from talent_pro.ingestion.pipeline import IngestionResult, ResumeIngestionPipeline
+from talent_pro.storage import SupabaseResumeStore, guess_mime_type
+from talent_pro.utils.hashing import sha256_file, sha256_text
 from talent_pro.vectorstore import ZillizResumeRepository, create_zilliz_client, ensure_collection
 
 logger = logging.getLogger(__name__)
@@ -81,7 +85,59 @@ def parse_args() -> argparse.Namespace:
         default=0.0,
         help="Optional pause in seconds between processed files to avoid LLM rate limits (e.g. 3.0).",
     )
+    parser.add_argument(
+        "--sync-storage",
+        action="store_true",
+        help="Upload already-indexed local resume files to Supabase using their existing Zilliz candidate_id (no LLM/embedding calls).",
+    )
     return parser.parse_args()
+
+
+def _sync_existing_resumes_to_storage(
+    input_dir: Path,
+    repository: ZillizResumeRepository,
+    resume_store: SupabaseResumeStore,
+) -> int:
+    if not input_dir.exists():
+        raise FileNotFoundError(f"Resume directory not found: {input_dir}")
+
+    files = sorted(
+        p
+        for p in input_dir.iterdir()
+        if p.is_file() and not p.name.startswith(".") and p.suffix.lower() in SUPPORTED_EXTENSIONS
+    )
+    summaries = {
+        str(row.get("candidate_id")): row
+        for row in repository.list_candidate_summaries()
+        if row.get("candidate_id")
+    }
+    synced = 0
+    missing = 0
+    for p in files:
+        cleaned = clean_text(load_resume(p).text)
+        c_hash = sha256_text(cleaned)
+        f_hash = sha256_file(p)
+        hit = repository.find_by_content_hash(c_hash)
+        if hit is None or not hit.get("candidate_id"):
+            logger.warning("Skipping %s: not found in Zilliz by content_hash.", p.name)
+            missing += 1
+            continue
+        cid = str(hit["candidate_id"])
+        cand_name = (summaries.get(cid) or {}).get("candidate_name")
+        resume_store.upload_resume(
+            candidate_id=cid,
+            source_file=p.name,
+            file_bytes=p.read_bytes(),
+            file_hash=f_hash,
+            content_hash=c_hash,
+            candidate_name=cand_name,
+            mime_type=guess_mime_type(p.name),
+        )
+        synced += 1
+        print(f"Synced {p.name} -> candidate_id={cid[:8]} ({cand_name or '-'})")
+
+    print(f"\nSupabase sync complete: synced={synced}, not_in_zilliz={missing}")
+    return 0 if missing == 0 else 1
 
 
 def main() -> int:
@@ -96,7 +152,24 @@ def main() -> int:
 
     client = None
     repository: ZillizResumeRepository | None = None
+    resume_store: SupabaseResumeStore | None = None
     try:
+        if settings.supabase.enabled:
+            resume_store = SupabaseResumeStore(settings.supabase)
+
+        if args.sync_storage:
+            if resume_store is None:
+                print("Error: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set in .env for --sync-storage.", file=sys.stderr)
+                return 2
+            client = create_zilliz_client(settings.zilliz)
+            repository = ZillizResumeRepository(
+                client,
+                settings.zilliz.collection_name,
+                enable_hybrid=enable_hybrid,
+            )
+            target_dir = args.input_dir or settings.ingestion.raw_resumes_dir
+            return _sync_existing_resumes_to_storage(target_dir, repository, resume_store)
+
         if not args.dry_run:
             dense_embedder = create_dense_embedder(
                 provider=settings.embeddings.provider,
@@ -123,6 +196,7 @@ def main() -> int:
             dense_embedder=dense_embedder,
             sparse_embedder=sparse_embedder,
             llm_client=llm_chain,
+            resume_store=resume_store,
         )
 
         if args.file:
@@ -143,6 +217,8 @@ def main() -> int:
 
         return 1 if any(r.status == "failed" for r in results) else 0
     finally:
+        if resume_store is not None:
+            resume_store.close()
         if client is not None:
             client.close()
 

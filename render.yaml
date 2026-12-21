@@ -25,3 +25,9 @@ services:
         sync: false
       - key: CORS_ORIGINS
         value: https://talent-pro-nu.vercel.app,http://localhost:3000
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: resumes

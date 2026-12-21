@@ -22,6 +22,8 @@ _DEFAULT_RANKER_PROMPT = (
     "Return ONLY valid JSON with key 'evaluations'."
 )
 
+_EXPLAIN_FALLBACK_WARNING = "Falling back to heuristic evaluation due to LLM issues."
+
 _ALLOWED_VERDICTS: frozenset[str] = frozenset({"strong_fit", "good_fit", "partial_fit", "weak_fit"})
 
 
@@ -98,7 +100,12 @@ def _str_list(raw: Any, *, max_items: int = 4) -> tuple[str, ...]:
 
 def _heuristic_evaluation(record: CandidateMatchRecord, jd_min_years: float | None) -> CandidateEvaluation:
     c = record.candidate
-    fit_score = max(0, min(100, int(round(record.match_score * 100))))
+    no_structured_skills = record.required_coverage is None and record.nice_to_have_coverage is None
+    if no_structured_skills:
+        # Without parsed JD skills, relative retrieval normalization alone must not yield a "strong fit".
+        fit_score = max(0, min(60, int(round(record.match_score * 60))))
+    else:
+        fit_score = max(0, min(100, int(round(record.match_score * 100))))
     verdict = _verdict_for_score(fit_score)
 
     strengths: list[str] = []
@@ -112,6 +119,8 @@ def _heuristic_evaluation(record: CandidateMatchRecord, jd_min_years: float | No
         strengths.append(f"Semantic/lexical match across sections: {', '.join(c.matched_sections)}.")
 
     gaps: list[str] = []
+    if no_structured_skills:
+        gaps.append("No structured skills were extracted from the JD; score reflects semantic/keyword similarity only.")
     if record.missing_required:
         gaps.append(f"Missing required skills: {', '.join(record.missing_required)}.")
     if record.meets_years_requirement is False and record.years_gap is not None:
@@ -311,7 +320,7 @@ class CandidateExplainer:
                 relaxed_fields=match_result.relaxed_fields,
                 explanation_source="heuristic_fallback",
                 evaluations=tuple(evals),
-                warnings=(f"llm_explain_failed: {exc}",),
+                warnings=(_EXPLAIN_FALLBACK_WARNING,),
             )
 
         by_id = {rec.candidate.candidate_id: rec for rec in match_result.matches}
@@ -428,6 +437,8 @@ class CandidateExplainer:
         source: ExplanationSource = (
             "llm" if any(e.explanation_source == "llm" for e in evaluations) else "heuristic_fallback"
         )
+        if source == "heuristic_fallback" and _EXPLAIN_FALLBACK_WARNING not in warnings:
+            warnings.append(_EXPLAIN_FALLBACK_WARNING)
         return RankedCandidateReport(
             role_title=match_result.jd.role_title,
             applied_stage=match_result.applied_stage,

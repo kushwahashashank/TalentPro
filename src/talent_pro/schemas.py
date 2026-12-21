@@ -49,6 +49,7 @@ class CandidateEvaluationSchema(BaseModel):
     gaps: list[str] = Field(default_factory=list)
     evidence: list[EvidenceCitationSchema] = Field(default_factory=list)
     explanation_source: str
+    has_resume_file: bool = False
 
 
 class ParsedJobSummarySchema(BaseModel):
@@ -97,6 +98,7 @@ class CandidateSummarySchema(BaseModel):
     skills_display: list[str] = Field(default_factory=list)
     extraction_source: str | None = None
     chunk_count: int = 0
+    has_resume_file: bool = False
 
 
 class CandidatesListResponse(BaseModel):
@@ -112,12 +114,22 @@ class IngestResultSchema(BaseModel):
     candidate_id_basis: str | None = None
     extraction_source: str | None = None
     chunk_count: int = 0
+    has_resume_file: bool = False
     dropped_sections: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
     reason: str | None = None
     error: str | None = None
+    resume_stored: bool = False
 
 
 class DeleteCandidateResponse(BaseModel):
     candidate_id: str
     deleted: bool
+
+
+class ResumeDownloadResponse(BaseModel):
+    candidate_id: str
+    source_file: str
+    mime_type: str | None = None
+    download_url: str
+    expires_in: int

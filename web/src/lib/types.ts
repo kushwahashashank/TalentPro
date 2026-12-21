@@ -35,6 +35,7 @@ export interface CandidateEvaluation {
   gaps: string[];
   evidence: EvidenceCitation[];
   explanation_source: string;
+  has_resume_file?: boolean;
 }
 
 export interface ParsedJobSummary {
@@ -83,6 +84,7 @@ export interface CandidateSummary {
   skills_display: string[];
   extraction_source: string | null;
   chunk_count: number;
+  has_resume_file?: boolean;
 }
 
 export interface CandidatesListResponse {
@@ -102,4 +104,13 @@ export interface IngestResult {
   warnings: string[];
   reason: string | null;
   error: string | null;
+  resume_stored?: boolean;
+}
+
+export interface ResumeDownloadResponse {
+  candidate_id: string;
+  source_file: string;
+  mime_type: string | null;
+  download_url: string;
+  expires_in: number;
 }

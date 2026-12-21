@@ -235,3 +235,26 @@ def test_job_matcher_matches_candidate_with_unnormalized_react_js_skill() -> Non
     assert len(res.matches) == 1
     assert res.matches[0].matched_required == ("React",)
     assert res.matches[0].required_coverage == 1.0
+
+
+def test_product_management_and_ui_ux_jd_canonicalization() -> None:
+    jd_text = (
+        "I want a candidate with experience in Product Management\n"
+        "and skills: Mind Maps, KPI Trees, High-Level System Designs, UI,\n"
+        "UX, Wireframes/Prototypes, and Funnel Analysis."
+    )
+    parsed = parse_job_description_heuristic(jd_text)
+    req = set(parsed.required_skills)
+    assert {
+        "product management",
+        "mind mapping",
+        "kpi trees",
+        "system design",
+        "ui/ux",
+        "wireframing",
+        "prototyping",
+        "funnel analysis",
+    } <= req
+    assert canonicalize_skill("UI") == "ui/ux"
+    assert canonicalize_skill("UX") == "ui/ux"
+    assert canonicalize_skill("High-Level System Designs") == "system design"

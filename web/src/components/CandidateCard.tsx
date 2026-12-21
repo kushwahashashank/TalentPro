@@ -1,6 +1,8 @@
 "use client";
 
-import { Check, Clock, MapPin, Plus, Quote, X } from "lucide-react";
+import { useState } from "react";
+import { Check, Clock, FileText, MapPin, Plus, Quote, X } from "lucide-react";
+import { getCandidateResumeLink } from "@/lib/api";
 import type { CandidateEvaluation, EvidenceCitation } from "@/lib/types";
 
 const VERDICT_STYLES: Record<string, string> = {
@@ -30,6 +32,26 @@ export function CandidateCard({
     ev.candidate_name || ev.source_file || ev.candidate_id.slice(0, 8);
   const verdictStyle =
     VERDICT_STYLES[ev.verdict] || "border-zinc-600 bg-zinc-800 text-zinc-200";
+
+  const [openingResume, setOpeningResume] = useState(false);
+
+  async function handleOpenResume() {
+    setOpeningResume(true);
+    const popup = window.open("about:blank", "_blank");
+    if (popup) popup.opener = null;
+    try {
+      const res = await getCandidateResumeLink(ev.candidate_id);
+      if (popup) {
+        popup.location.href = res.download_url;
+      } else {
+        window.open(res.download_url, "_blank", "noopener,noreferrer");
+      }
+    } catch {
+      popup?.close();
+    } finally {
+      setOpeningResume(false);
+    }
+  }
 
   return (
     <article className="rounded-lg border border-zinc-800 bg-zinc-900 p-5 transition-colors hover:border-zinc-600">
@@ -64,6 +86,17 @@ export function CandidateCard({
             <span className="font-mono text-[11px] text-zinc-400">
               {ev.explanation_source}
             </span>
+            {ev.has_resume_file && (
+              <button
+                type="button"
+                onClick={() => void handleOpenResume()}
+                disabled={openingResume}
+                className="inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-950 px-2 py-0.5 font-mono text-[11px] text-zinc-200 transition-colors hover:border-zinc-400 hover:text-white disabled:opacity-50"
+              >
+                <FileText className="h-3 w-3" />
+                {openingResume ? "Opening..." : "View Resume"}
+              </button>
+            )}
           </div>
         </div>
 

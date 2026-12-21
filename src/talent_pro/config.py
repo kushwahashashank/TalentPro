@@ -40,11 +40,25 @@ class IngestionSettings:
 
 
 @dataclass(frozen=True)
+class SupabaseSettings:
+    url: str = ""
+    service_role_key: str = ""
+    storage_bucket: str = "resumes"
+    table_name: str = "candidate_resumes"
+    signed_url_ttl_seconds: int = 3600
+
+    @property
+    def enabled(self) -> bool:
+        return bool(self.url and self.service_role_key)
+
+
+@dataclass(frozen=True)
 class PipelineSettings:
     embeddings: EmbeddingsSettings = field(default_factory=EmbeddingsSettings)
     zilliz: ZillizSettings = field(default_factory=ZillizSettings)
     chunking: dict[str, Any] = field(default_factory=dict)
     ingestion: IngestionSettings = field(default_factory=IngestionSettings)
+    supabase: SupabaseSettings = field(default_factory=SupabaseSettings)
 
 
 def _load_yaml(path: Path) -> dict[str, Any]:
@@ -116,9 +130,18 @@ def get_pipeline_settings(settings_path: Path = DEFAULT_SETTINGS_PATH) -> Pipeli
         candidate_id_mode=mode,
     )
 
+    supabase = SupabaseSettings(
+        url=os.getenv("SUPABASE_URL", "").strip().rstrip("/"),
+        service_role_key=os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip(),
+        storage_bucket=os.getenv("SUPABASE_STORAGE_BUCKET", "").strip() or "resumes",
+        table_name=os.getenv("SUPABASE_TABLE_NAME", "").strip() or "candidate_resumes",
+        signed_url_ttl_seconds=int(os.getenv("SUPABASE_SIGNED_URL_TTL") or 3600),
+    )
+
     return PipelineSettings(
         embeddings=embeddings,
         zilliz=zilliz,
         chunking=dict(data.get("chunking", {})),
         ingestion=ingestion,
+        supabase=supabase,
     )

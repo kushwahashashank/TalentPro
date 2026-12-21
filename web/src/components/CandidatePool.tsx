@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
+  Download,
+  FileText,
   Lock,
   RefreshCw,
   Search,
@@ -14,6 +16,7 @@ import {
   DEMO_READONLY,
   DISABLE_UPLOAD,
   deleteCandidate,
+  getCandidateResumeLink,
   ingestResume,
   listCandidates,
 } from "@/lib/api";
@@ -22,6 +25,9 @@ import type {
   IngestResult,
   ProviderName,
 } from "@/lib/types";
+
+const MAX_UPLOAD_MB = 2.5;
+const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
 
 interface CandidatePoolProps {
   onPoolChanged: () => void;
@@ -38,6 +44,7 @@ export function CandidatePool({ onPoolChanged }: CandidatePoolProps) {
   const [forceIngest, setForceIngest] = useState<boolean>(false);
   const [uploading, setUploading] = useState<boolean>(false);
   const [ingestOutcome, setIngestOutcome] = useState<IngestResult | null>(null);
+  const [uploadNotice, setUploadNotice] = useState<string | null>(null);
 
   const fetchCandidates = useCallback(async (): Promise<{
     data: CandidatesListResponse | null;
@@ -95,10 +102,50 @@ export function CandidatePool({ onPoolChanged }: CandidatePoolProps) {
     }
   }
 
+  async function handleOpenResume(candidateId: string) {
+    const popup = window.open("about:blank", "_blank");
+    if (popup) popup.opener = null;
+    try {
+      const res = await getCandidateResumeLink(candidateId);
+      if (popup) {
+        popup.location.href = res.download_url;
+      } else {
+        window.open(res.download_url, "_blank", "noopener,noreferrer");
+      }
+    } catch (err) {
+      popup?.close();
+      setError(err instanceof Error ? err.message : "Could not open resume.");
+    }
+  }
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const selected = e.target.files?.[0] ?? null;
+    setUploadNotice(null);
+    setIngestOutcome(null);
+    if (selected && selected.size > MAX_UPLOAD_BYTES) {
+      const sizeMb = (selected.size / (1024 * 1024)).toFixed(2);
+      setUploadNotice(
+        `"${selected.name}" is ${sizeMb} MB, which exceeds the ${MAX_UPLOAD_MB} MB upload limit.`,
+      );
+      setUploadFile(null);
+      e.target.value = "";
+      return;
+    }
+    setUploadFile(selected);
+  }
+
   async function handleUpload() {
     if (!uploadFile) return;
+    if (uploadFile.size > MAX_UPLOAD_BYTES) {
+      const sizeMb = (uploadFile.size / (1024 * 1024)).toFixed(2);
+      setUploadNotice(
+        `"${uploadFile.name}" is ${sizeMb} MB, which exceeds the ${MAX_UPLOAD_MB} MB upload limit.`,
+      );
+      return;
+    }
     setUploading(true);
     setIngestOutcome(null);
+    setUploadNotice(null);
     setError(null);
     try {
       const res = await ingestResume(uploadFile, {
@@ -113,6 +160,27 @@ export function CandidatePool({ onPoolChanged }: CandidatePoolProps) {
       setError(err instanceof Error ? err.message : "Upload failed.");
     } finally {
       setUploading(false);
+    }
+  }
+
+  async function handleDownloadResume(
+    candidateId: string,
+    sourceFile: string | null,
+  ) {
+    if (DEMO_READONLY) return;
+    try {
+      const res = await getCandidateResumeLink(candidateId, { download: true });
+      const anchor = document.createElement("a");
+      anchor.href = res.download_url;
+      anchor.download = res.source_file || sourceFile || "resume";
+      anchor.rel = "noopener noreferrer";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not download resume.",
+      );
     }
   }
 
@@ -135,8 +203,8 @@ export function CandidatePool({ onPoolChanged }: CandidatePoolProps) {
         <div className="flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-2.5 text-xs text-zinc-300">
           <Lock className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
           <span>
-            Public demo mode — delete actions are disabled; resume uploads are
-            enabled.
+            Public demo mode — delete and resume download actions are disabled;
+            resume uploads are enabled.
           </span>
         </div>
       )}
@@ -144,13 +212,13 @@ export function CandidatePool({ onPoolChanged }: CandidatePoolProps) {
       {!DISABLE_UPLOAD && (
         <section className="rounded-lg border border-zinc-800 bg-zinc-900 p-5">
           <div className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-            Upload &amp; Ingest Resume (.pdf, .docx, .md, .txt)
+            Upload &amp; Ingest Resume (.pdf, .docx, .md, .txt · max 2.5 MB)
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <input
               type="file"
               accept=".pdf,.docx,.md,.txt"
-              onChange={(e) => setUploadFile(e.target.files?.[0] ?? null)}
+              onChange={handleFileChange}
               className="text-xs text-zinc-300 file:mr-3 file:rounded file:border file:border-zinc-700 file:bg-zinc-950 file:px-3 file:py-1.5 file:font-mono file:text-xs file:text-zinc-100 hover:file:bg-zinc-800"
             />
             <select
@@ -192,6 +260,15 @@ export function CandidatePool({ onPoolChanged }: CandidatePoolProps) {
               {uploading ? "Ingesting..." : "Ingest"}
             </button>
           </div>
+          {uploadNotice && (
+            <div
+              role="alert"
+              className="mt-3 flex items-start gap-2 rounded border border-amber-500/40 bg-amber-500/15 px-3 py-2 text-xs text-amber-200"
+            >
+              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>{uploadNotice}</span>
+            </div>
+          )}
           {ingestOutcome && (
             <div
               className={`mt-3 flex items-start gap-2 rounded border px-3 py-2 text-xs ${
@@ -263,9 +340,9 @@ export function CandidatePool({ onPoolChanged }: CandidatePoolProps) {
                 <th className="px-4 py-2.5">Location</th>
                 <th className="px-4 py-2.5">Chunks</th>
                 <th className="px-4 py-2.5">Top Skills</th>
-                {!DEMO_READONLY && (
-                  <th className="px-4 py-2.5 text-right">Action</th>
-                )}
+                <th className="px-4 py-2.5 text-right">
+                  {DEMO_READONLY ? "Resume" : "Actions"}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-800">
@@ -307,25 +384,60 @@ export function CandidatePool({ onPoolChanged }: CandidatePoolProps) {
                     <td className="px-4 py-3 text-zinc-300">
                       {skills.slice(0, 6).join(", ")}
                     </td>
-                    {!DEMO_READONLY && (
-                      <td className="px-4 py-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(cand.candidate_id, name)}
-                          className="rounded border border-zinc-700 p-1.5 text-zinc-300 transition-colors hover:border-rose-500/50 hover:bg-rose-500/15 hover:text-rose-300"
-                          aria-label={`Delete ${name}`}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </td>
-                    )}
+                    <td className="px-4 py-3 text-right">
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        {cand.has_resume_file && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => void handleOpenResume(cand.candidate_id)}
+                              className="inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 font-mono text-[11px] text-zinc-200 transition-colors hover:border-zinc-400 hover:text-white"
+                              aria-label={`View resume for ${name}`}
+                            >
+                              <FileText className="h-3 w-3" />
+                              View
+                            </button>
+                            <button
+                              type="button"
+                              disabled={DEMO_READONLY}
+                              onClick={() =>
+                                void handleDownloadResume(
+                                  cand.candidate_id,
+                                  cand.source_file,
+                                )
+                              }
+                              title={
+                                DEMO_READONLY
+                                  ? "Resume download is disabled in public demo"
+                                  : `Download ${cand.source_file || "resume"}`
+                              }
+                              className="inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 font-mono text-[11px] text-zinc-200 transition-colors hover:border-zinc-400 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-zinc-700 disabled:hover:text-zinc-200"
+                              aria-label={`Download resume for ${name}`}
+                            >
+                              <Download className="h-3 w-3" />
+                              Download
+                            </button>
+                          </>
+                        )}
+                        {!DEMO_READONLY && (
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(cand.candidate_id, name)}
+                            className="rounded border border-zinc-700 p-1.5 text-zinc-300 transition-colors hover:border-rose-500/50 hover:bg-rose-500/15 hover:text-rose-300"
+                            aria-label={`Delete ${name}`}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
                   </tr>
                 );
               })}
               {!loading && filtered.length === 0 && (
                 <tr>
                   <td
-                    colSpan={DEMO_READONLY ? 6 : 7}
+                    colSpan={7}
                     className="px-4 py-8 text-center text-zinc-400"
                   >
                     No candidates found.

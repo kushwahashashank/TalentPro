@@ -343,7 +343,10 @@ def parse_job_description(
         logger.warning("JD LLM parsing failed (%s); falling back to heuristics.", exc)
         if not allow_heuristic_fallback:
             raise
-        return parse_job_description_heuristic(cleaned, warnings=(f"llm_parse_failed: {exc}",))
+        return parse_job_description_heuristic(
+            cleaned,
+            warnings=("Falling back to heuristic JD parsing due to LLM issues.",),
+        )
 
     warnings: list[str] = []
     role_title = _opt_str(data.get("role_title"))

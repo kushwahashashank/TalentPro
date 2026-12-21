@@ -5,6 +5,7 @@ import type {
   MatchResponse,
   ProviderName,
   ReadyResponse,
+  ResumeDownloadResponse,
 } from "./types";
 
 export const API_BASE_URL = (
@@ -60,6 +61,16 @@ export function deleteCandidate(
   return requestJson(`/candidates/${encodeURIComponent(candidateId)}`, {
     method: "DELETE",
   });
+}
+
+export function getCandidateResumeLink(
+  candidateId: string,
+  options?: { download?: boolean },
+): Promise<ResumeDownloadResponse> {
+  const suffix = options?.download ? "?download=true" : "";
+  return requestJson<ResumeDownloadResponse>(
+    `/candidates/${encodeURIComponent(candidateId)}/resume${suffix}`,
+  );
 }
 
 export function ingestResume(

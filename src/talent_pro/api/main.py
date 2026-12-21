@@ -15,6 +15,7 @@ from talent_pro.api.routes import candidates, health, ingest, match
 from talent_pro.config import get_pipeline_settings
 from talent_pro.embeddings import SparseEmbedder, create_dense_embedder
 from talent_pro.retrieval.hybrid_search import HybridResumeRetriever
+from talent_pro.storage import SupabaseResumeStore
 from talent_pro.vectorstore import ZillizResumeRepository, create_zilliz_client
 
 logger = logging.getLogger(__name__)
@@ -55,17 +56,29 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         sparse_embedder=sparse_embedder,
     )
 
+    resume_store: SupabaseResumeStore | None = None
+    if settings.supabase.enabled:
+        resume_store = SupabaseResumeStore(settings.supabase)
+        logger.info(
+            "Supabase resume store enabled (bucket=%s, table=%s).",
+            settings.supabase.storage_bucket,
+            settings.supabase.table_name,
+        )
+
     app.state.services = AppServices(
         settings=settings,
         repository=repository,
         dense_embedder=dense_embedder,
         sparse_embedder=sparse_embedder,
         retriever=retriever,
+        resume_store=resume_store,
     )
     logger.info("TalentPro API ready (collection=%s).", settings.zilliz.collection_name)
     try:
         yield
     finally:
+        if resume_store is not None:
+            resume_store.close()
         repository.close()
         logger.info("TalentPro API shut down cleanly.")
 

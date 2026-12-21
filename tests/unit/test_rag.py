@@ -214,3 +214,37 @@ def test_explainer_caps_citations_per_chunk() -> None:
 
     report = CandidateExplainer(llm_client=_DupChunkLLM()).explain(match_res)
     assert [cite.chunk_id for cite in report.evaluations[0].evidence] == ["c1:1", "c1:2"]
+
+
+def test_heuristic_explainer_caps_score_when_jd_has_no_parsed_skills() -> None:
+    jd = parse_job_description_heuristic("Looking for a generalist team contributor")
+    assert jd.required_skills == ()
+    fake = _FakeRetriever({"section_type != \"header\"": (_candidate("c1", "Dev A", ("python",), 0.03),)})
+    match_res = JobMatcher(fake).match(jd, top_k=3)
+    report = CandidateExplainer().explain(match_res)
+    assert report.evaluations[0].fit_score <= 60
+    assert report.evaluations[0].verdict != "strong_fit"
+    assert any("No structured skills" in g for g in report.evaluations[0].gaps)
+
+
+def test_explainer_llm_error_falls_back_without_exposing_raw_error() -> None:
+    jd = parse_job_description_heuristic("Python Backend Engineer\nRequirements:\n- Python, FastAPI")
+    fake = _FakeRetriever(
+        {
+            build_milvus_filter(RetrievalFilters(required_skills=("python", "fastapi"))) or "": (
+                _candidate("c1", "Dev A", ("python", "fastapi"), 0.048),
+            )
+        }
+    )
+    match_res = JobMatcher(fake).match(jd, top_k=3)
+
+    class _FailingExplainLLM:
+        def generate_json(self, system_prompt: str, user_prompt: str) -> dict:
+            raise RuntimeError("429 sensitive upstream error payload")
+
+    report = CandidateExplainer(llm_client=_FailingExplainLLM()).explain(match_res)
+    assert report.explanation_source == "heuristic_fallback"
+    assert len(report.evaluations) == 1
+    assert report.warnings == ("Falling back to heuristic evaluation due to LLM issues.",)
+    assert "429" not in report.warnings[0]
+    assert "sensitive" not in report.warnings[0]

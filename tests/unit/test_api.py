@@ -144,3 +144,14 @@ def test_ingest_rejects_bad_extension() -> None:
         files={"file": ("resume.exe", b"nope", "application/octet-stream")},
     )
     assert res.status_code == 400
+
+
+def test_ingest_rejects_oversize_file() -> None:
+    client = _make_client()
+    oversize_bytes = b"a" * (int(2.5 * 1024 * 1024) + 1)
+    res = client.post(
+        "/ingest",
+        files={"file": ("big_resume.pdf", oversize_bytes, "application/pdf")},
+    )
+    assert res.status_code == 413
+    assert "2.5 MB" in res.json()["detail"]

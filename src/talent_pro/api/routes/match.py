@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import time
 from typing import Any
 
@@ -21,6 +22,7 @@ from talent_pro.schemas import (
 )
 
 router = APIRouter(tags=["matching"])
+logger = logging.getLogger(__name__)
 
 
 @router.post("/match", response_model=MatchResponse)
@@ -59,6 +61,7 @@ def match_candidates(
             llm_client=llm_client,
             allow_heuristic_fallback=True,
         )
+        warnings.extend(jd.warnings)
 
     matcher = JobMatcher(services.retriever)
     match_kwargs: dict[str, Any] = {"top_k": payload.top_k}
@@ -71,7 +74,9 @@ def match_candidates(
 
     explainer = CandidateExplainer(llm_client=llm_client, max_citations_per_chunk=1)
     report = explainer.explain(match_result, allow_heuristic_fallback=True)
-    warnings.extend(report.warnings)
+    for w in report.warnings:
+        if w not in warnings:
+            warnings.append(w)
 
     parsed_summary = ParsedJobSummarySchema(
         role_title=jd.role_title,
@@ -84,6 +89,16 @@ def match_candidates(
         remote_allowed=bool(jd.remote_allowed),
         parse_source=str(getattr(jd, "parse_source", None) or getattr(jd, "source", "unknown")),
     )
+
+    stored_ids: set[str] = set()
+    resume_store = getattr(services, "resume_store", None)
+    if resume_store is not None and report.evaluations:
+        try:
+            stored_ids = resume_store.list_stored_candidate_ids(
+                [ev.candidate_id for ev in report.evaluations]
+            )
+        except Exception as exc:
+            logger.warning("Failed to check stored resume files in Supabase: %s", exc)
 
     evaluations = [
         CandidateEvaluationSchema(
@@ -113,6 +128,7 @@ def match_candidates(
                 for c in ev.evidence
             ],
             explanation_source=ev.explanation_source,
+            has_resume_file=ev.candidate_id in stored_ids,
         )
         for ev in report.evaluations
     ]

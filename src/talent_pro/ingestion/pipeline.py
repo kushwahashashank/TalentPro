@@ -16,6 +16,7 @@ from talent_pro.ingestion.cleaner import clean_text
 from talent_pro.ingestion.loaders import load_resume
 from talent_pro.ingestion.metadata_extractor import extract_metadata
 from talent_pro.skills import canonicalize_skill_display
+from talent_pro.storage import SupabaseResumeStore, guess_mime_type
 from talent_pro.utils.hashing import derive_candidate_id, sha256_file, sha256_text
 from talent_pro.vectorstore import ChunkRecord, ZillizResumeRepository
 
@@ -45,6 +46,7 @@ class IngestionResult:
     dry_run_path: str | None = None
     reason: str | None = None
     error: str | None = None
+    resume_stored: bool = False
 
 
 def _safe_slug(name: str) -> str:
@@ -167,6 +169,7 @@ class ResumeIngestionPipeline:
         sparse_embedder: SparseEmbedder | None = None,
         llm_client: Any = None,
         chunking_config: ChunkingConfig | None = None,
+        resume_store: SupabaseResumeStore | None = None,
     ) -> None:
         self._settings = settings or get_pipeline_settings()
         self._repository = repository
@@ -174,6 +177,7 @@ class ResumeIngestionPipeline:
         self._sparse = sparse_embedder or SparseEmbedder()
         self._llm_client = llm_client
         self._chunking_config = chunking_config or _build_chunking_config(self._settings.chunking)
+        self._resume_store = resume_store
 
     def ingest_file(
         self,
@@ -379,6 +383,23 @@ class ResumeIngestionPipeline:
                 batch_size=self._settings.zilliz.upsert_batch_size,
             )
 
+            resume_stored = False
+            if self._resume_store is not None:
+                try:
+                    self._resume_store.upload_resume(
+                        candidate_id=candidate_id,
+                        source_file=path.name,
+                        file_bytes=path.read_bytes(),
+                        file_hash=file_hash,
+                        content_hash=content_hash,
+                        candidate_name=str(candidate_name) if candidate_name else None,
+                        mime_type=guess_mime_type(path.name),
+                    )
+                    resume_stored = True
+                except Exception as store_exc:
+                    logger.warning("Failed to store raw resume '%s' in Supabase: %s", path.name, store_exc)
+                    warnings.append(f"Supabase resume storage failed: {type(store_exc).__name__}.")
+
             return IngestionResult(
                 source_file=path.name,
                 status=status,
@@ -390,6 +411,7 @@ class ResumeIngestionPipeline:
                 chunk_count=upserted,
                 dropped_sections=dropped_sections,
                 warnings=warnings,
+                resume_stored=resume_stored,
             )
         except Exception as exc:
             logger.exception("Failed to ingest %s", path.name)
