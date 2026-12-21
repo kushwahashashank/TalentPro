@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import RedirectResponse
 
 from talent_pro.api.deps import AppServices, get_services
 from talent_pro.schemas import (
@@ -47,12 +48,13 @@ def list_candidates(services: AppServices = Depends(get_services)) -> Candidates
     )
 
 
-@router.get("/candidates/{candidate_id}/resume", response_model=ResumeDownloadResponse)
+@router.get("/candidates/{candidate_id}/resume", response_model=None)
 def get_candidate_resume_link(
     candidate_id: str,
     download: bool = False,
+    redirect: bool = False,
     services: AppServices = Depends(get_services),
-) -> ResumeDownloadResponse:
+) -> ResumeDownloadResponse | RedirectResponse:
     resume_store = getattr(services, "resume_store", None)
     if resume_store is None:
         raise HTTPException(status_code=503, detail="Resume file storage is not configured.")
@@ -65,6 +67,9 @@ def get_candidate_resume_link(
         )
 
     record, download_url = signed
+    if redirect:
+        return RedirectResponse(url=download_url, status_code=302)
+
     return ResumeDownloadResponse(
         candidate_id=record.candidate_id,
         source_file=record.source_file,

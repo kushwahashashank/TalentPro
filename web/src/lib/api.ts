@@ -73,6 +73,10 @@ export function getCandidateResumeLink(
   );
 }
 
+export function getCandidateResumeViewUrl(candidateId: string): string {
+  return `${API_BASE_URL}/candidates/${encodeURIComponent(candidateId)}/resume?redirect=true`;
+}
+
 export function ingestResume(
   file: File,
   options: { force: boolean; provider: ProviderName },

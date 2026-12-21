@@ -17,6 +17,7 @@ import {
   DISABLE_UPLOAD,
   deleteCandidate,
   getCandidateResumeLink,
+  getCandidateResumeViewUrl,
   ingestResume,
   listCandidates,
 } from "@/lib/api";
@@ -99,22 +100,6 @@ export function CandidatePool({ onPoolChanged }: CandidatePoolProps) {
       onPoolChanged();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Delete failed.");
-    }
-  }
-
-  async function handleOpenResume(candidateId: string) {
-    const popup = window.open("about:blank", "_blank");
-    if (popup) popup.opener = null;
-    try {
-      const res = await getCandidateResumeLink(candidateId);
-      if (popup) {
-        popup.location.href = res.download_url;
-      } else {
-        window.open(res.download_url, "_blank", "noopener,noreferrer");
-      }
-    } catch (err) {
-      popup?.close();
-      setError(err instanceof Error ? err.message : "Could not open resume.");
     }
   }
 
@@ -388,15 +373,16 @@ export function CandidatePool({ onPoolChanged }: CandidatePoolProps) {
                       <div className="inline-flex items-center justify-end gap-1.5">
                         {cand.has_resume_file && (
                           <>
-                            <button
-                              type="button"
-                              onClick={() => void handleOpenResume(cand.candidate_id)}
+                            <a
+                              href={getCandidateResumeViewUrl(cand.candidate_id)}
+                              target="_blank"
+                              rel="noopener noreferrer"
                               className="inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 font-mono text-[11px] text-zinc-200 transition-colors hover:border-zinc-400 hover:text-white"
                               aria-label={`View resume for ${name}`}
                             >
                               <FileText className="h-3 w-3" />
                               View
-                            </button>
+                            </a>
                             <button
                               type="button"
                               disabled={DEMO_READONLY}

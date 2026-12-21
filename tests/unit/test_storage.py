@@ -180,6 +180,9 @@ def test_api_resume_download_and_delete_integration() -> None:
     dl_res = client.get("/candidates/cand-1/resume?download=true")
     assert dl_res.status_code == 200
     assert dl_res.json()["download_url"].endswith("token=xyz&download=dev_a.pdf")
+    redir_res = client.get("/candidates/cand-1/resume?redirect=true", follow_redirects=False)
+    assert redir_res.status_code == 302
+    assert redir_res.headers["location"].endswith("token=xyz")
     assert client.get("/candidates/missing/resume").status_code == 404
 
     del_res = client.delete("/candidates/cand-1")
