@@ -87,7 +87,8 @@ def render_pdf_to_data_urls(
             page = pdf[idx]
             bitmap = None
             try:
-                bitmap = page.render(scale=scale)
+                # pypdfium2 defaults scale=1 without a float annotation, though float scales are supported.
+                bitmap = page.render(scale=scale)  # type: ignore[arg-type]
                 pil_image = bitmap.to_pil()
                 buf = io.BytesIO()
                 pil_image.save(buf, format="PNG", optimize=True)

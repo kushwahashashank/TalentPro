@@ -10,7 +10,7 @@ import {
   Quote,
   Search,
 } from "lucide-react";
-import { matchCandidates } from "@/lib/api";
+import { AVAILABLE_PROVIDERS, matchCandidates } from "@/lib/api";
 import { SAMPLE_JDS } from "@/lib/samples";
 import type {
   CandidateEvaluation,
@@ -135,18 +135,15 @@ export function MatchWorkspace() {
                 disabled={heuristicOnly}
                 className="rounded border border-zinc-700 bg-zinc-950 px-2 py-1 font-mono text-xs text-zinc-100 outline-none focus:border-zinc-300 disabled:opacity-50"
               >
-                <option value="groq" className="bg-zinc-950 text-zinc-100">
-                  groq
-                </option>
-                <option value="gemini" className="bg-zinc-950 text-zinc-100">
-                  gemini
-                </option>
-                <option value="ollama" className="bg-zinc-950 text-zinc-100">
-                  ollama
-                </option>
-                <option value="heuristic" className="bg-zinc-950 text-zinc-100">
-                  heuristic
-                </option>
+                {AVAILABLE_PROVIDERS.map((name) => (
+                  <option
+                    key={name}
+                    value={name}
+                    className="bg-zinc-950 text-zinc-100"
+                  >
+                    {name}
+                  </option>
+                ))}
               </select>
             </label>
 

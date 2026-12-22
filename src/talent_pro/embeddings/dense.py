@@ -101,7 +101,7 @@ class QwenEmbeddings:
 
     def _load_model(self) -> Any:
         if self._model is None:
-            from sentence_transformers import SentenceTransformer
+            from sentence_transformers import SentenceTransformer  # type: ignore[import-not-found]
 
             print(f"Loading embedding model ({self._model_name})...")
             kwargs: dict[str, Any] = {}
@@ -194,12 +194,13 @@ class GeminiEmbeddings:
             task_type=task_type,
             output_dimensionality=self._dimension,
         )
+        content_items: list[Any] = list(contents)
         last_exc: Exception | None = None
         for attempt in range(self._max_retries + 1):
             try:
                 response = self._client.models.embed_content(
                     model=self._model_name,
-                    contents=contents,
+                    contents=content_items,
                     config=config,
                 )
                 embeddings = getattr(response, "embeddings", None) or []

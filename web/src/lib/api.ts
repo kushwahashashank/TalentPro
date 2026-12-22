@@ -14,6 +14,11 @@ export const API_BASE_URL = (
 
 export const DEMO_READONLY = process.env.NEXT_PUBLIC_DEMO_READONLY === "true";
 export const DISABLE_UPLOAD = process.env.NEXT_PUBLIC_DISABLE_UPLOAD === "true";
+export const DISABLE_OLLAMA =
+  DEMO_READONLY || process.env.NEXT_PUBLIC_DISABLE_OLLAMA === "true";
+export const AVAILABLE_PROVIDERS: readonly ProviderName[] = DISABLE_OLLAMA
+  ? ["groq", "gemini", "heuristic"]
+  : ["groq", "gemini", "ollama", "heuristic"];
 
 async function parseError(res: Response): Promise<string> {
   try {

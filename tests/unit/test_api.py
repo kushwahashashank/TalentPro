@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import pytest
 from fastapi.testclient import TestClient
 
 from talent_pro.api.deps import get_services
@@ -155,3 +156,54 @@ def test_ingest_rejects_oversize_file() -> None:
     )
     assert res.status_code == 413
     assert "2.5 MB" in res.json()["detail"]
+
+
+def test_ollama_blocked_in_demo_mode(monkeypatch: pytest.MonkeyPatch) -> None:
+    from talent_pro.llm.base import LLMClientError
+    from talent_pro.llm.factory import create_llm_client
+
+    monkeypatch.setenv("DISABLE_OLLAMA", "true")
+    with pytest.raises(LLMClientError, match="disabled in demo mode"):
+        create_llm_client("ollama")
+
+    client = _make_client()
+    match_res = client.post(
+        "/match",
+        json={
+            "jd_text": "Python Backend Engineer",
+            "provider": "ollama",
+            "heuristic_only": False,
+        },
+    )
+    assert match_res.status_code == 400
+    assert "demo mode" in match_res.json()["detail"]
+
+    ingest_res = client.post(
+        "/ingest",
+        data={"provider": "ollama"},
+        files={"file": ("resume.txt", b"Python developer resume text", "text/plain")},
+    )
+    assert ingest_res.status_code == 400
+    assert "demo mode" in ingest_res.json()["detail"]
+
+    # heuristic_only=True bypasses provider selection safely even if provider="ollama".
+    heuristic_res = client.post(
+        "/match",
+        json={
+            "jd_text": "Python Backend Engineer\nRequirements:\n- Python, FastAPI",
+            "provider": "ollama",
+            "heuristic_only": True,
+        },
+    )
+    assert heuristic_res.status_code == 200
+
+
+def test_ollama_blocked_when_demo_readonly_set(monkeypatch: pytest.MonkeyPatch) -> None:
+    from talent_pro.llm.factory import is_ollama_disabled
+
+    monkeypatch.delenv("DISABLE_OLLAMA", raising=False)
+    monkeypatch.delenv("DEMO_READONLY", raising=False)
+    assert is_ollama_disabled() is False
+
+    monkeypatch.setenv("DEMO_READONLY", "true")
+    assert is_ollama_disabled() is True

@@ -15,6 +15,8 @@ services:
         value: talent_pro_resumes
       - key: LLM_PROVIDER
         value: groq
+      - key: DISABLE_OLLAMA
+        value: "true"
       - key: ZILLIZ_URI
         sync: false
       - key: ZILLIZ_TOKEN

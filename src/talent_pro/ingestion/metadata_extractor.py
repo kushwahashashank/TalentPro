@@ -147,6 +147,27 @@ _MONTH_RANGE_VALUE_RE = re.compile(
 )
 _YEARS_VALUE_RE = re.compile(r"(-?\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\b")
 _MONTHS_VALUE_RE = re.compile(r"(-?\d+(?:\.\d+)?)\s*(?:months?|mos?)\b")
+_PLACEHOLDER_VALUE_RE = re.compile(r"^\[[^\]]+\]$")
+_REMOTE_ONLY_RE = re.compile(
+    r"^(?:open\s+to\s+|100%\s+|fully\s+)?(?:remote(?:\s+only)?|work[\s\-]+from[\s\-]+home|wfh)$",
+    re.IGNORECASE,
+)
+_LOCATION_LABEL_RE = re.compile(
+    r"^\s*(current\s+location|location|work\s+location|preferred\s+location|based\s+in|city|work\s+mode)\s*[:\-]\s*(.+?)\s*$",
+    re.IGNORECASE | re.MULTILINE,
+)
+_SECTION_HEADING_RE = re.compile(
+    r"^\s*(?:summary|objective|profile|experience|work\s+experience|employment|skills|technical\s+skills|projects|education|certifications)\b",
+    re.IGNORECASE,
+)
+_HEADER_REMOTE_RE = re.compile(
+    r"(?:^|[|,•·/(\[\-–—:\s])(?:(?:100%\s+|fully\s+)?(?:remote|work[\s\-]+from[\s\-]+home|wfh))(?=$|[|,•·/)\]\-–—;])",
+    re.IGNORECASE | re.MULTILINE,
+)
+_BODY_REMOTE_RE = re.compile(
+    r"(?:^|[|,(\[\-–—•·/:]\s*)(?:(?:100%\s+|fully\s+)?(?:remote|work[\s\-]+from[\s\-]+home|wfh))(?=\s*(?:$|[|,)\]\-–—•·/;]))",
+    re.IGNORECASE | re.MULTILINE,
+)
 _PLAIN_NUMBER_RE = re.compile(r"-?\d+(?:\.\d+)?")
 _CODE_FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)```", re.DOTALL | re.IGNORECASE)
 
@@ -160,7 +181,7 @@ _DEFAULT_USER_PROMPT = """Extract structured candidate metadata from the resume 
 - "full_name": string or null
 - "email": string or null
 - "phone": string or null
-- "location": string (city, state/country) or null
+- "location": string (city, state/country; or "Remote" if remote/work-from-home is stated without a city/region) or null
 - "linkedin_url": string or null
 - "github_url": string or null
 - "total_years_exp": number (float >= 0.0, <= 60.0) or null (return null if dates are missing or placeholders)
@@ -264,6 +285,15 @@ class CandidateMetadata(BaseModel):
         text = str(value).strip()
         return None if text.lower() in _NULL_STRINGS else text
 
+    @field_validator("location", mode="after")
+    @classmethod
+    def _normalize_location(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        if _REMOTE_ONLY_RE.match(value):
+            return "Remote"
+        return value
+
     @field_validator("total_years_exp", mode="before")
     @classmethod
     def _coerce_years_exp(cls, value: Any) -> float | None:
@@ -351,6 +381,54 @@ def _normalize_url(url: str) -> str:
     return f"https://{stripped}"
 
 
+def _extract_location_heuristic(text: str) -> str | None:
+    """Extract explicit location labels or delimited 'Remote' indicators from resume text."""
+    work_mode_remote = False
+    for match in _LOCATION_LABEL_RE.finditer(text):
+        label = match.group(1).strip().lower()
+        raw_val = re.split(r"[|•·;\n]", match.group(2), maxsplit=1)[0].strip(" ,;-")
+        if (
+            not raw_val
+            or raw_val.lower() in _NULL_STRINGS
+            or _PLACEHOLDER_VALUE_RE.match(raw_val)
+            or len(raw_val) > 80
+            or "@" in raw_val
+            or "http://" in raw_val.lower()
+            or "https://" in raw_val.lower()
+        ):
+            continue
+        if _REMOTE_ONLY_RE.match(raw_val):
+            if label == "work mode":
+                work_mode_remote = True
+                continue
+            return "Remote"
+        if label != "work mode":
+            return raw_val
+
+    if work_mode_remote:
+        return "Remote"
+
+    header_lines: list[str] = []
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if header_lines and _SECTION_HEADING_RE.match(line):
+            break
+        header_lines.append(line)
+        if len(header_lines) >= 12:
+            break
+
+    header_block = "\n".join(header_lines)
+    if header_block and _HEADER_REMOTE_RE.search(header_block):
+        return "Remote"
+
+    if _BODY_REMOTE_RE.search(text):
+        return "Remote"
+
+    return None
+
+
 def _extract_contact_heuristics(text: str) -> dict[str, Any]:
     """Deterministically extract high-precision fields from raw resume text."""
     email_match = _EMAIL_RE.search(text)
@@ -385,6 +463,7 @@ def _extract_contact_heuristics(text: str) -> dict[str, Any]:
     return {
         "email": email_match.group(0) if email_match else None,
         "phone": phone,
+        "location": _extract_location_heuristic(text),
         "linkedin_url": _normalize_url(linkedin_match.group(0)) if linkedin_match else None,
         "github_url": github_url,
         "total_years_exp": max(valid_years) if valid_years else None,
@@ -496,7 +575,7 @@ def _merge_with_heuristics(
     updates: dict[str, Any] = {}
     warnings = list(metadata.extraction_warnings)
 
-    for key in ("email", "phone", "linkedin_url", "github_url"):
+    for key in ("email", "phone", "location", "linkedin_url", "github_url"):
         if not getattr(metadata, key) and heuristics.get(key):
             updates[key] = heuristics[key]
 
@@ -601,6 +680,7 @@ def _build_heuristic_metadata(
     return CandidateMetadata(
         email=heuristics.get("email"),
         phone=heuristics.get("phone"),
+        location=heuristics.get("location"),
         linkedin_url=heuristics.get("linkedin_url"),
         github_url=heuristics.get("github_url"),
         total_years_exp=heuristics.get("total_years_exp"),

@@ -13,6 +13,7 @@ import {
   Upload,
 } from "lucide-react";
 import {
+  AVAILABLE_PROVIDERS,
   DEMO_READONLY,
   DISABLE_UPLOAD,
   deleteCandidate,
@@ -218,18 +219,15 @@ export function CandidatePool({ onPoolChanged }: CandidatePoolProps) {
               }
               className="rounded border border-zinc-700 bg-zinc-950 px-2 py-1.5 font-mono text-xs text-zinc-100 outline-none focus:border-zinc-300"
             >
-              <option value="groq" className="bg-zinc-950 text-zinc-100">
-                groq
-              </option>
-              <option value="gemini" className="bg-zinc-950 text-zinc-100">
-                gemini
-              </option>
-              <option value="ollama" className="bg-zinc-950 text-zinc-100">
-                ollama
-              </option>
-              <option value="heuristic" className="bg-zinc-950 text-zinc-100">
-                heuristic
-              </option>
+              {AVAILABLE_PROVIDERS.map((name) => (
+                <option
+                  key={name}
+                  value={name}
+                  className="bg-zinc-950 text-zinc-100"
+                >
+                  {name}
+                </option>
+              ))}
             </select>
             <label className="flex cursor-pointer items-center gap-1.5 text-xs text-zinc-200">
               <input

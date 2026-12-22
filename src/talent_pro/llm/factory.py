@@ -10,6 +10,15 @@ ProviderName = Literal["groq", "gemini", "ollama"]
 DEFAULT_PROVIDER: ProviderName = "groq"
 
 
+def is_ollama_disabled() -> bool:
+    """Return True when local-only Ollama is disabled for demo deployments."""
+    for env_name in ("DISABLE_OLLAMA", "DEMO_READONLY"):
+        val = (clean_env_value(env_name) or "").lower()
+        if val in {"1", "true", "yes"}:
+            return True
+    return False
+
+
 def create_llm_client(
     provider: str | None = None,
     *,
@@ -32,6 +41,10 @@ def create_llm_client(
 
         return GeminiClient(api_key=api_key, model=model)
     if selected == "ollama":
+        if is_ollama_disabled():
+            raise LLMClientError(
+                "Ollama provider is disabled in demo mode (available in local mode only)."
+            )
         from talent_pro.llm.ollama_client import OllamaClient
 
         return OllamaClient(model=model, host=host)
@@ -41,4 +54,4 @@ def create_llm_client(
     )
 
 
-__all__ = ["DEFAULT_PROVIDER", "ProviderName", "create_llm_client"]
+__all__ = ["DEFAULT_PROVIDER", "ProviderName", "create_llm_client", "is_ollama_disabled"]

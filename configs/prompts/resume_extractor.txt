@@ -4,7 +4,7 @@ OUTPUT KEYS:
 - "full_name": string or null
 - "email": string or null
 - "phone": string or null
-- "location": string formatted as "City, State/Country" or null
+- "location": string formatted as "City, State/Country" (or "Remote" if remote/work-from-home is stated without a city/region) or null
 - "linkedin_url": string or null
 - "github_url": string or null
 - "total_years_exp": number (float >= 0.0, <= 60.0) or null
