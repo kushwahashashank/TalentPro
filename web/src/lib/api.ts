@@ -24,13 +24,13 @@ async function parseError(res: Response): Promise<string> {
   try {
     const body = await res.json();
     if (body && typeof body.detail === "string") {
-      return `HTTP ${res.status}: ${body.detail}`;
+      return body.detail;
     }
   } catch {
     // Fall through to plain text.
   }
   const text = await res.text().catch(() => "");
-  return text ? `HTTP ${res.status}: ${text}` : `HTTP ${res.status}`;
+  return text || `Request failed (${res.status})`;
 }
 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {

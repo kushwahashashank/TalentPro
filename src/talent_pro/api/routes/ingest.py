@@ -59,6 +59,12 @@ def ingest_resume_upload(
         with services.embed_lock:
             result = pipeline.ingest_file(dest, force=force, dry_run=False)
 
+    if result.status == "rejected":
+        raise HTTPException(
+            status_code=422,
+            detail=result.error or result.reason or "Uploaded file does not appear to be a resume.",
+        )
+
     return IngestResultSchema(
         source_file=result.source_file,
         status=result.status,

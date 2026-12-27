@@ -158,6 +158,57 @@ def test_ingest_rejects_oversize_file() -> None:
     assert "2.5 MB" in res.json()["detail"]
 
 
+def test_ingest_rejects_non_resume_file_before_vector_db() -> None:
+    import threading
+
+    class _ExplodingIngestRepo(_FakeRepo):
+        enable_hybrid = True
+
+        def find_by_content_hash(self, *args, **kwargs):
+            raise AssertionError("Repository must not be called for non-resume files.")
+
+        def upsert_chunks(self, *args, **kwargs):
+            raise AssertionError("Vector DB upsert must not run for non-resume files.")
+
+    app = create_app()
+    fake_services = SimpleNamespace(
+        settings=SimpleNamespace(
+            embeddings=SimpleNamespace(
+                provider="local",
+                dense_model="Qwen/Qwen3-Embedding-0.6B",
+                dense_dimension=1024,
+                batch_size=8,
+            ),
+            ingestion=SimpleNamespace(candidate_id_mode="email_or_name"),
+            chunking={},
+            zilliz=SimpleNamespace(upsert_batch_size=32),
+        ),
+        repository=_ExplodingIngestRepo(),
+        retriever=_FakeRetriever(),
+        dense_embedder=None,
+        sparse_embedder=None,
+        resume_store=None,
+        embed_lock=threading.Lock(),
+    )
+    app.dependency_overrides[get_services] = lambda: fake_services
+    client = TestClient(app)
+
+    invoice_bytes = (
+        b"INVOICE #9001\n"
+        b"Bill To: Example Client LLC\n"
+        b"Subtotal: $1,200.00\n"
+        b"Amount Due: $1,200.00\n"
+        b"Payment Terms: Net 15 days. Thank you for your business."
+    )
+    res = client.post(
+        "/ingest",
+        data={"provider": "heuristic"},
+        files={"file": ("invoice.txt", invoice_bytes, "text/plain")},
+    )
+    assert res.status_code == 422
+    assert "does not appear to be a resume" in res.json()["detail"]
+
+
 def test_ollama_blocked_in_demo_mode(monkeypatch: pytest.MonkeyPatch) -> None:
     from talent_pro.llm.base import LLMClientError
     from talent_pro.llm.factory import create_llm_client

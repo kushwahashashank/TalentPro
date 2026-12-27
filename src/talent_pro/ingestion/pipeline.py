@@ -15,6 +15,7 @@ from talent_pro.ingestion.chunker import ChunkingConfig, chunk_resume
 from talent_pro.ingestion.cleaner import clean_text
 from talent_pro.ingestion.loaders import load_resume
 from talent_pro.ingestion.metadata_extractor import extract_metadata
+from talent_pro.ingestion.resume_validator import validate_is_resume
 from talent_pro.skills import canonicalize_skill_display
 from talent_pro.storage import SupabaseResumeStore, guess_mime_type
 from talent_pro.utils.hashing import derive_candidate_id, sha256_file, sha256_text
@@ -34,7 +35,7 @@ _NON_ALNUM_RE = re.compile(r"[^a-z0-9]+")
 @dataclass
 class IngestionResult:
     source_file: str
-    status: Literal["ingested", "replaced", "skipped", "dry_run", "failed"]
+    status: Literal["ingested", "replaced", "skipped", "dry_run", "rejected", "failed"]
     candidate_id: str | None = None
     candidate_id_basis: str | None = None
     file_hash: str | None = None
@@ -186,6 +187,7 @@ class ResumeIngestionPipeline:
         force: bool = False,
         dry_run: bool = False,
         output_dir: Path | None = None,
+        validate_resume: bool = True,
     ) -> IngestionResult:
         if path.suffix.lower() not in SUPPORTED_EXTENSIONS:
             return IngestionResult(source_file=path.name, status="skipped", reason=f"unsupported extension {path.suffix}")
@@ -204,6 +206,27 @@ class ResumeIngestionPipeline:
                     file_hash=file_hash,
                     error="Cleaned resume text is empty.",
                 )
+
+            if validate_resume:
+                validation = validate_is_resume(cleaned, llm_client=self._llm_client)
+                if not validation.is_resume:
+                    logger.info(
+                        "Rejected non-resume upload %s (%s, source=%s): %s",
+                        path.name,
+                        validation.document_type,
+                        validation.source,
+                        validation.reason,
+                    )
+                    return IngestionResult(
+                        source_file=path.name,
+                        status="rejected",
+                        file_hash=file_hash,
+                        reason=validation.reason,
+                        error=(
+                            f"Uploaded file does not appear to be a resume "
+                            f"({validation.document_type}): {validation.reason}"
+                        ),
+                    )
 
             content_hash = sha256_text(cleaned)
 

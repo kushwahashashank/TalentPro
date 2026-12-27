@@ -215,7 +215,11 @@ def main() -> int:
         if repository is not None:
             print(f"\nTotal rows in '{repository.collection_name}': {repository.count_points()}")
 
-        return 1 if any(r.status == "failed" for r in results) else 0
+        if any(r.status == "failed" for r in results) or (
+            args.file is not None and any(r.status == "rejected" for r in results)
+        ):
+            return 1
+        return 0
     finally:
         if resume_store is not None:
             resume_store.close()

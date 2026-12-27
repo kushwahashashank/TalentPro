@@ -11,6 +11,7 @@ import {
   Search,
   Trash2,
   Upload,
+  X,
 } from "lucide-react";
 import {
   AVAILABLE_PROVIDERS,
@@ -113,6 +114,7 @@ export function CandidatePool({ onPoolChanged }: CandidatePoolProps) {
     const selected = e.target.files?.[0] ?? null;
     setUploadNotice(null);
     setIngestOutcome(null);
+    setError(null);
     if (selected && selected.size > MAX_UPLOAD_BYTES) {
       const sizeMb = (selected.size / (1024 * 1024)).toFixed(2);
       setUploadNotice(
@@ -251,39 +253,74 @@ export function CandidatePool({ onPoolChanged }: CandidatePoolProps) {
           {uploadNotice && (
             <div
               role="alert"
-              className="mt-3 flex items-start gap-2 rounded border border-amber-500/40 bg-amber-500/15 px-3 py-2 text-xs text-amber-200"
+              className="mt-3 flex items-start justify-between gap-2 rounded border border-amber-500/40 bg-amber-500/15 px-3 py-2 text-xs text-amber-200"
             >
-              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              <span>{uploadNotice}</span>
+              <div className="flex items-start gap-2">
+                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <span>{uploadNotice}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setUploadNotice(null)}
+                aria-label="Dismiss upload notice"
+                className="shrink-0 rounded p-0.5 text-amber-200/80 transition-colors hover:bg-amber-500/20 hover:text-amber-100"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
             </div>
           )}
           {ingestOutcome && (
             <div
-              className={`mt-3 flex items-start gap-2 rounded border px-3 py-2 text-xs ${
-                ingestOutcome.status === "failed"
+              className={`mt-3 flex items-start justify-between gap-2 rounded border px-3 py-2 text-xs ${
+                ingestOutcome.status === "failed" ||
+                ingestOutcome.status === "rejected"
                   ? "border-rose-500/40 bg-rose-500/15 text-rose-200"
                   : "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
               }`}
             >
-              {ingestOutcome.status === "failed" ? (
-                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              ) : (
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              )}
-              <span>
-                <strong>{ingestOutcome.source_file}</strong> →{" "}
-                {ingestOutcome.status} ({ingestOutcome.chunk_count} chunks)
-                {ingestOutcome.error ? ` — ${ingestOutcome.error}` : ""}
-              </span>
+              <div className="flex items-start gap-2">
+                {ingestOutcome.status === "failed" ||
+                ingestOutcome.status === "rejected" ? (
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                ) : (
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                )}
+                <span>
+                  <strong>{ingestOutcome.source_file}</strong> →{" "}
+                  {ingestOutcome.status} ({ingestOutcome.chunk_count} chunks)
+                  {ingestOutcome.error ? ` — ${ingestOutcome.error}` : ""}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIngestOutcome(null)}
+                aria-label="Dismiss ingestion status"
+                className="shrink-0 rounded p-0.5 opacity-80 transition-colors hover:bg-white/10 hover:opacity-100"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
             </div>
           )}
         </section>
       )}
 
       {error && (
-        <div className="flex items-start gap-2 rounded-lg border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-sm text-rose-200">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{error}</span>
+        <div
+          role="alert"
+          className="flex items-start justify-between gap-2 rounded-lg border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-sm text-rose-200"
+        >
+          <div className="flex items-start gap-2">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setError(null)}
+            aria-label="Dismiss warning"
+            className="shrink-0 rounded p-0.5 text-rose-200/80 transition-colors hover:bg-rose-500/20 hover:text-rose-100"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
       )}
 
